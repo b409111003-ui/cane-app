@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>SafeCane UI Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: one reading column; a wide screen map that scrolls sideways on phones; task flows as wrapped chains of chips */
+:root{
+  --bg:#eef2f4; --paper:#ffffff; --fg:#14232e; --muted:#566874; --line:#cfd9df;
+  --brand:#0f4c5c; --brand-ink:#ffffff; --sun:#f4b400; --sun-ink:#231a00;
+  --ok:#1d7a46; --ok-bg:#e2f4ea; --bad:#c62828; --bad-bg:#fde6e6; --pop-bg:#e8f1f3; --sys-bg:#f3eefb; --sys:#5b3d99;
+  --f:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1418; --paper:#152129; --fg:#eef3f6; --muted:#a6b5bf; --line:#2c3c46;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#231a00;
+  --ok:#6fd49a; --ok-bg:#123522; --bad:#ff8a8a; --bad-bg:#3d1616; --pop-bg:#18323a; --sys-bg:#2a2140; --sys:#c4a9ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1418; --paper:#152129; --fg:#eef3f6; --muted:#a6b5bf; --line:#2c3c46;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#231a00;
+  --ok:#6fd49a; --ok-bg:#123522; --bad:#ff8a8a; --bad-bg:#3d1616; --pop-bg:#18323a; --sys-bg:#2a2140; --sys:#c4a9ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+p{margin:0}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--brand)}
+h1{font-size:clamp(28px,5vw,40px);font-weight:900}
+.lead{color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:14px}
+h2{font-size:22px;font-weight:900}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.explain{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+@media (max-width:760px){.explain{grid-template-columns:1fr}}
+.explain p+p{margin-top:10px}
+.mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.k{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:10px;font-size:14px;font-weight:700;line-height:1.3}
+.k.screen{background:var(--brand);color:var(--brand-ink)}
+.k.pop{background:var(--pop-bg);color:var(--fg);border:2px dashed var(--brand)}
+.k.act{background:var(--sun);color:var(--sun-ink);border-radius:999px}
+.k.cane{background:var(--sys-bg);color:var(--sys);border:2px solid var(--sys)}
+.k.ok{background:var(--ok-bg);color:var(--ok)}
+.k.bad{background:var(--bad-bg);color:var(--bad)}
+.k.q{background:var(--paper);color:var(--fg);border:2px solid var(--fg);transform:none;border-radius:4px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+#map{display:block;min-width:1000px;width:100%;height:auto}
+.hint{font-size:13px;color:var(--muted)}
+.flows{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.flows{grid-template-columns:1fr}}
+.flow h3{font-size:18px;font-weight:900;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.flow h3 small{font-size:13px;font-weight:700;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px}
+.arr{color:var(--muted);font-weight:900;padding:0 2px}
+.branch{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--line);padding-left:12px;margin-left:4px;width:100%}
+.branch .lab{font-size:13px;font-weight:900;color:var(--muted);margin-right:4px}
+.note{font-size:14px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.tips{grid-template-columns:1fr}}
+.tips b{display:block;font-size:16px;margin-bottom:4px}
+.tips p{color:var(--muted);font-size:15px}
+a{color:var(--brand)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">SAFECANE APP · SMART CANE</span>
+    <h1>SafeCane UI Flow</h1>
+    <p class="lead">This chart connects every screen, pop-up and button in the app prototype, so you can see where people start, what they tap, and which screen comes next.</p>
+  </header>
+
+  <section>
+    <h2>What is a UI flow?</h2>
+    <div class="explain">
+      <div class="panel">
+        <p>A <b>UI flow</b> is a route map of an app. It does not show what each screen looks like. It shows <b>how people move between screens</b>: which screen they are on, which button they tap, what the system does, and where they land next.</p>
+        <p>Drawing one before writing code or polishing screens lets you check that every path makes sense and has no dead ends (for example, an SOS that cannot be cancelled). It also makes the app easy to explain to teammates and teachers.</p>
+        <p>It differs from two related terms. A <b>wireframe</b> lays out a single screen. A <b>user flow</b> follows one goal a person wants to reach. A UI flow sits between them and focuses on how screens and actions connect.</p>
+      </div>
+      <div class="panel">
+        <b>Legend</b>
+        <div class="legend" style="flex-direction:column;gap:10px">
+          <span><i class="k screen">Home</i>Main screen (a tab in the bottom bar)</span>
+          <span><i class="k pop">Pairing</i>Pop-up or panel</span>
+          <span><i class="k act">Tap “Connect cane”</i>User action</span>
+          <span><i class="k cane">Cane speaks</i>Cane hardware action</span>
+          <span><i class="k q">Night?</i>Decision (paths split)</span>
+          <span><i class="k ok">Connected</i><i class="k bad">Family alerted</i>Result</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screen map</h2>
+    <p class="note">The app opens on Home. The bottom bar switches between 5 tabs at any time, and the language button at the top left works on every tab.</p>
+    <div class="panel" style="padding:12px">
+      <div class="scroll"><svg id="map" role="img" aria-label="Map of every SafeCane screen and transition"></svg></div>
+      <p class="hint">On a phone, swipe sideways to see the whole map.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Key task flows</h2>
+    <p class="note">The 6 most important tasks, step by step. Brackets show who uses each flow.</p>
+    <div class="flows" id="flows"></div>
+  </section>
+
+  <section>
+    <h2>Design principles for older users</h2>
+    <div class="tips">
+      <div class="panel"><b>Every step can be undone</b><p>SOS and fall alerts count down first. Tapping “Cancel” or “I am OK” stops them, so a mistaken tap does not worry the family.</p></div>
+      <div class="panel"><b>Three taps or fewer</b><p>Connecting the cane, calling for help and checking location each take at most three taps. The bottom bar always stays in place.</p></div>
+      <div class="panel"><b>Elders and family see different parts</b><p>Elders mostly use Home and SOS. Family and caregivers use the Location and Family tabs. Screen and voice languages can be set separately.</p></div>
+    </div>
+  </section>
+
+  <p class="note">Interactive prototype: <a href="index.html">SafeCane app prototype</a></p>
+</div>
+
+<script>
+/* ---------- screen map (SVG) ---------- */
+const TABS=[
+  {name:'Home',chains:[
+    [['act','Tap “Connect cane”'],['pop','Searching for cane'],['pop','Found SafeCane A1'],['ok','Connected']],
+    [['act','Tap Left / Right'],['cane','Cane speaks'],['cane','Arrow on floor at night']],
+    [['act','Tap SOS'],['pop','5-second countdown'],['bad','Family alerted']],
+    [['cane','Fall detected'],['pop','15-second countdown'],['ok','“I am OK”, cancelled']]]},
+  {name:'Location',chains:[
+    [['pop','Current location map'],['act','Tap “Update location”'],['ok','Location updated']],
+    [['act','Switch to “Today”'],['pop','Route + stops'],['ok','Steps, distance, time']]]},
+  {name:'Family',chains:[
+    [['pop','Elder’s status'],['act','Tap “See today’s path”'],['screen','Location · Today']],
+    [['act','Tap “Invite family”'],['pop','Invite code'],['ok','Family member joins']],
+    [['act','Toggle alert settings'],['ok','Family gets alerts']]]},
+  {name:'Emergency',chains:[
+    [['act','Tap “Call”'],['pop','Calling screen'],['act','Hang up']],
+    [['act','Fill in and “Add”'],['ok','Contact added']],
+    [['act','Tap “Delete”'],['pop','Confirm delete'],['ok','Deleted']]]},
+  {name:'Help',chains:[
+    [['pop','5 getting-started steps'],['pop','Buttons · FAQ']],
+    [['act','Change text size'],['ok','Larger text']],
+    [['act','Upload dialect clips'],['ok','Cane plays recordings']]]}
+];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawMap(){
+  const svg=document.getElementById('map');
+  const NW=178,NH=40,GAP=30,ROW=54,BAND_GAP=22,X0=246,TABX=96,TABW=118;
+  let y=20,parts=[],maxX=0;
+  const C={screen:[css('--brand'),css('--brand-ink'),css('--brand'),''],pop:[css('--pop-bg'),css('--fg'),css('--brand'),'6 4'],
+    act:[css('--sun'),css('--sun-ink'),css('--sun'),''],cane:[css('--sys-bg'),css('--sys'),css('--sys'),''],
+    ok:[css('--ok-bg'),css('--ok'),css('--ok-bg'),''],bad:[css('--bad-bg'),css('--bad'),css('--bad-bg'),'']};
+  const line=css('--muted');
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const node=(x,y,w,type,label)=>{const [bg,fg,st,dash]=C[type];const r=type==='act'?NH/2:8;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${NH}" rx="${r}" fill="${bg}" stroke="${st}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''}/><text x="${x+w/2}" y="${y+NH/2+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${fg}">${esc(label)}</text>`};
+  const arrow=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} H${(x1+x2)/2} V${y2} H${x2-6}" fill="none" stroke="${line}" stroke-width="2"/><path d="M${x2-8} ${y2-5} L${x2} ${y2} L${x2-8} ${y2+5}Z" fill="${line}"/>`;
+  const tabCenters=[];
+  TABS.forEach(tb=>{
+    const h=tb.chains.length*ROW-(ROW-NH);const cy=y+h/2;
+    parts.push(`<rect x="${TABX}" y="${y-8}" width="${X0+4*(NW+GAP)-TABX+6}" height="${h+16}" rx="12" fill="none" stroke="${css('--line')}" stroke-width="1.5"/>`);
+    parts.push(node(TABX+10,cy-NH/2,TABW,'screen',tb.name));
+    tabCenters.push(cy);
+    tb.chains.forEach((ch,i)=>{const ry=y+i*ROW;
+      parts.push(arrow(TABX+10+TABW,cy,X0,ry+NH/2));
+      ch.forEach((n,j)=>{const x=X0+j*(NW+GAP);parts.push(node(x,ry,NW,n[0],n[1]));maxX=Math.max(maxX,x+NW);
+        if(j)parts.push(`<path d="M${x-GAP+2} ${ry+NH/2} H${x-6}" stroke="${line}" stroke-width="2"/><path d="M${x-8} ${ry+NH/2-5} L${x} ${ry+NH/2} L${x-8} ${ry+NH/2+5}Z" fill="${line}"/>`)});
+    });
+    y+=h+16+BAND_GAP;
+  });
+  // left spine: open app -> bottom tab bar -> each tab
+  const top=tabCenters[0],bot=tabCenters[tabCenters.length-1];
+  const sx=46;
+  let left=`<rect x="4" y="${top-58}" width="84" height="36" rx="18" fill="${css('--fg')}"/><text x="46" y="${top-35}" text-anchor="middle" font-size="13" font-weight="700" fill="${css('--paper')}">Open app</text>`;
+  left+=`<path d="M${sx} ${top-22} V${bot}" stroke="${css('--brand')}" stroke-width="4" fill="none"/>`;
+  tabCenters.forEach(c=>{left+=`<path d="M${sx} ${c} H${TABX+4}" stroke="${css('--brand')}" stroke-width="4"/><circle cx="${sx}" cy="${c}" r="6" fill="${css('--brand')}"/>`});
+  left+=`<text x="${sx-14}" y="${(top+bot)/2}" font-size="13" font-weight="700" fill="${css('--brand')}" text-anchor="middle" transform="rotate(-90 ${sx-14} ${(top+bot)/2})">Bottom tab bar (always available)</text>`;
+  // global language
+  const gx=maxX+40;
+  left+=`<g><rect x="${gx}" y="${top-58}" width="180" height="36" rx="18" fill="${css('--sun')}"/><text x="${gx+90}" y="${top-35}" text-anchor="middle" font-size="13" font-weight="700" fill="${css('--sun-ink')}">Tap “Language” (top left)</text>
+    <path d="M${gx+90} ${top-22} V${top-6}" stroke="${line}" stroke-width="2"/><path d="M${gx+85} ${top-12} L${gx+90} ${top-4} L${gx+95} ${top-12}Z" fill="${line}"/>
+    ${node(gx,top-4,180,'pop','Pick 1 of 7 languages')}
+    <path d="M${gx+90} ${top+NH-4} V${top+NH+12}" stroke="${line}" stroke-width="2"/><path d="M${gx+85} ${top+NH+6} L${gx+90} ${top+NH+14} L${gx+95} ${top+NH+6}Z" fill="${line}"/>
+    ${node(gx,top+NH+14,180,'ok','Screen + voice switch')}
+    <text x="${gx+90}" y="${top+NH*2+40}" text-anchor="middle" font-size="12" fill="${line}">Works on every tab</text></g>`;
+  const W=gx+200,H=y+10-BAND_GAP+70;
+  svg.setAttribute('viewBox',`0 ${-50} ${W} ${H}`);
+  svg.style.minWidth=Math.round(W*0.78)+'px';
+  svg.innerHTML=`<g font-family="${css('--f')}">${left}${parts.join('')}</g>`;
+}
+
+/* ---------- task flows ---------- */
+const FLOWS=[
+  {t:'First use: connect the cane',who:'elder, family',steps:[['screen','Open app'],['act','Pick language (top left)'],['screen','Home'],['act','Tap “Connect cane”'],['pop','Searching for cane'],['pop','Found SafeCane A1'],['act','Tap the cane'],['pop','Connecting'],['ok','Connected'],['cane','Cane says “Connected”']],
+   branch:[['Not found','[["pop","Searching for cane"],["act","Tap “Cancel”"],["screen","Back to Home"]]']]},
+  {t:'Walking: turn prompts',who:'elder',steps:[['ok','Cane connected'],['cane','Corner ahead'],['cane','Cane says “Turn left”'],['q','Is it night?']],
+   branch:[['Yes','[["cane","Left arrow projected on floor"],["act","Elder turns"]]'],['No','[["cane","Voice prompt only"],["act","Elder turns"]]']],
+   after:[['screen','Location and path update']]},
+  {t:'Emergency SOS',who:'elder',steps:[['act','Tap SOS (or press cane button 3 times)'],['pop','5-second countdown']],
+   branch:[['Cancel','[["act","Tap “Cancel”"],["screen","Back to previous screen"]]'],['Send','[["act","Tap “Send now” or time runs out"],["bad","Location sent to emergency contacts"],["cane","Cane says “Family alerted”"],["screen","Logged in family timeline"]]']]},
+  {t:'Fall detection',who:'elder, family',steps:[['cane','Cane detects a fall'],['cane','Cane asks “Are you OK?”'],['pop','15-second countdown']],
+   branch:[['OK','[["act","Tap “I am OK”"],["ok","Cancelled, no alert"],["screen","Logged in timeline"]]'],['Needs help','[["act","Tap “I need help” or time runs out"],["bad","Family and contacts alerted"]]']]},
+  {t:'Family checks on the elder',who:'family, caregiver',steps:[['screen','Family tab'],['pop','Status: inside / outside safe zone'],['act','Tap “See today’s path”'],['screen','Location · Today'],['ok','Route, stops, steps']],
+   branch:[['On an alert','[["bad","Left safe zone / fall / low battery"],["screen","Open Location tab"],["act","Tap “Call”"]]']]},
+  {t:'Taiwanese / Hakka voice setup',who:'team, family',steps:[['screen','Help tab'],['pop','Voice recordings'],['act','Choose Taiwanese or Hakka'],['act','Tap “Upload” for each line'],['ok','Recorded']],
+   branch:[['Later','[["act","Switch screen to Taiwanese / Hakka"],["cane","Cane plays the real recording"]]'],['Not recorded','[["cane","Mandarin used instead"],["pop","Shows which line is missing"]]']]}
+];
+function chip([type,label]){return `<span class="k ${type}">${label.replace(/</g,'&lt;')}</span>`}
+function chain(arr){return arr.map(chip).join('<span class="arr" aria-hidden="true">→</span>')}
+document.getElementById('flows').innerHTML=FLOWS.map(f=>`<div class="panel flow"><h3>${f.t}<small>(${f.who})</small></h3>
+  <div class="chain">${chain(f.steps)}</div>
+  ${f.branch?`<div class="branch">${f.branch.map(([lab,j])=>`<div class="chain"><span class="lab">${lab} ↳</span>${chain(JSON.parse(j))}</div>`).join('')}</div>`:''}
+  ${f.after?`<div class="chain"><span class="lab note" style="font-weight:900">Then ↳</span>${chain(f.after)}</div>`:''}</div>`).join('');
+
+drawMap();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawMap);
+new MutationObserver(drawMap).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+document.fonts&&document.fonts.ready.then(drawMap);
+</script>
+
+</body>
+</html>

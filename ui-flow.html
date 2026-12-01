@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>安心杖 UI Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: one reading column; a wide screen map that scrolls sideways on phones; task flows as wrapped chains of chips */
+:root{
+  --bg:#eef2f4; --paper:#ffffff; --fg:#14232e; --muted:#566874; --line:#cfd9df;
+  --brand:#0f4c5c; --brand-ink:#ffffff; --sun:#f4b400; --sun-ink:#231a00;
+  --ok:#1d7a46; --ok-bg:#e2f4ea; --bad:#c62828; --bad-bg:#fde6e6; --pop-bg:#e8f1f3; --sys-bg:#f3eefb; --sys:#5b3d99;
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1418; --paper:#152129; --fg:#eef3f6; --muted:#a6b5bf; --line:#2c3c46;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#231a00;
+  --ok:#6fd49a; --ok-bg:#123522; --bad:#ff8a8a; --bad-bg:#3d1616; --pop-bg:#18323a; --sys-bg:#2a2140; --sys:#c4a9ff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1418; --paper:#152129; --fg:#eef3f6; --muted:#a6b5bf; --line:#2c3c46;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#231a00;
+  --ok:#6fd49a; --ok-bg:#123522; --bad:#ff8a8a; --bad-bg:#3d1616; --pop-bg:#18323a; --sys-bg:#2a2140; --sys:#c4a9ff; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 56px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+p{margin:0}
+header{display:flex;flex-direction:column;gap:8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--brand)}
+h1{font-size:clamp(28px,5vw,40px);font-weight:900}
+.lead{color:var(--muted);max-width:62ch}
+section{display:flex;flex-direction:column;gap:14px}
+h2{font-size:22px;font-weight:900}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.explain{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+@media (max-width:760px){.explain{grid-template-columns:1fr}}
+.explain p+p{margin-top:10px}
+.mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.k{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:10px;font-size:14px;font-weight:700;line-height:1.3}
+.k.screen{background:var(--brand);color:var(--brand-ink)}
+.k.pop{background:var(--pop-bg);color:var(--fg);border:2px dashed var(--brand)}
+.k.act{background:var(--sun);color:var(--sun-ink);border-radius:999px}
+.k.cane{background:var(--sys-bg);color:var(--sys);border:2px solid var(--sys)}
+.k.ok{background:var(--ok-bg);color:var(--ok)}
+.k.bad{background:var(--bad-bg);color:var(--bad)}
+.k.q{background:var(--paper);color:var(--fg);border:2px solid var(--fg);transform:none;border-radius:4px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+#map{display:block;min-width:1000px;width:100%;height:auto}
+.hint{font-size:13px;color:var(--muted)}
+.flows{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.flows{grid-template-columns:1fr}}
+.flow h3{font-size:18px;font-weight:900;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.flow h3 small{font-size:13px;font-weight:700;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px}
+.arr{color:var(--muted);font-weight:900;padding:0 2px}
+.branch{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--line);padding-left:12px;margin-left:4px;width:100%}
+.branch .lab{font-size:13px;font-weight:900;color:var(--muted);margin-right:4px}
+.note{font-size:14px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.tips{grid-template-columns:1fr}}
+.tips b{display:block;font-size:16px;margin-bottom:4px}
+.tips p{color:var(--muted);font-size:15px}
+a{color:var(--brand)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">安心杖 APP ・ 智慧拐杖</span>
+    <h1>安心杖 UI Flow</h1>
+    <p class="lead">這份圖把 App 原型裡的每個畫面、彈出視窗和按鈕串起來，看得出使用者從哪裡進來、按了什麼、接著會看到哪個畫面。</p>
+  </header>
+
+  <section>
+    <h2>什麼是 UI flow？</h2>
+    <div class="explain">
+      <div class="panel">
+        <p><b>UI flow（使用者介面流程圖）</b>就是 App 的「路線圖」。它不畫每個畫面長什麼樣子，而是畫出<b>畫面和畫面之間怎麼走</b>：使用者在哪個畫面、按了哪個按鈕、系統做了什麼，然後跳到哪個畫面。</p>
+        <p>做 UI flow 的好處是，在真的寫程式或畫精細畫面之前，就能先檢查流程順不順、有沒有走到死路（例如按了 SOS 卻沒辦法取消），也方便跟組員、老師說明 App 怎麼用。</p>
+        <p>它和另外兩個常聽到的東西不一樣：<b>Wireframe（線框圖）</b>畫的是單一畫面的版面；<b>User flow（使用者流程）</b>偏重使用者想完成的一件事。UI flow 介於兩者中間，重點是畫面跟操作的連接。</p>
+      </div>
+      <div class="panel">
+        <b>這份圖的符號</b>
+        <div class="legend" style="flex-direction:column;gap:10px">
+          <span><i class="k screen">首頁</i>主要畫面（底部選單的分頁）</span>
+          <span><i class="k pop">配對視窗</i>彈出視窗</span>
+          <span><i class="k act">按「連接拐杖」</i>使用者的操作</span>
+          <span><i class="k cane">拐杖說話</i>拐杖硬體的動作</span>
+          <span><i class="k q">晚上嗎？</i>判斷（會分岔）</span>
+          <span><i class="k ok">已連接</i><i class="k bad">已通知家人</i>結果</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>整體畫面地圖</h2>
+    <p class="note">打開 App 先進「首頁」。底部選單可以隨時切換 5 個分頁，左上角的語言按鈕在每個分頁都能用。</p>
+    <div class="panel" style="padding:12px">
+      <div class="scroll"><svg id="map" role="img" aria-label="安心杖所有畫面與跳轉的地圖"></svg></div>
+      <p class="hint">手機上可以左右滑動看完整張圖。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>主要任務流程</h2>
+    <p class="note">挑出最重要的 6 件事，一步一步畫出來。括號裡是會用到這個流程的人。</p>
+    <div class="flows" id="flows"></div>
+  </section>
+
+  <section>
+    <h2>設計重點（給長輩用的流程）</h2>
+    <div class="tips">
+      <div class="panel"><b>每一步都能退回</b><p>SOS 和跌倒通知都會先倒數，按「取消」或「我沒事」就停止，避免誤觸打擾家人。</p></div>
+      <div class="panel"><b>最多三步就做完</b><p>連接拐杖、求救、看位置，都在三次點擊內完成。底部選單固定在畫面最下面。</p></div>
+      <div class="panel"><b>長輩和家屬分開看</b><p>長輩主要用首頁和 SOS；家屬和看護用位置、家屬分頁。語言也可以分開設定。</p></div>
+    </div>
+  </section>
+
+  <p class="note">對應的可操作原型：<a href="index.html">安心杖 App 原型</a></p>
+</div>
+
+<script>
+/* ---------- screen map (SVG) ---------- */
+const TABS=[
+  {name:'首頁',chains:[
+    [['act','按「連接拐杖」'],['pop','搜尋拐杖中'],['pop','找到 安心杖 A1'],['ok','已連接']],
+    [['act','按 向左／向右'],['cane','拐杖說話'],['cane','晚上投影箭頭']],
+    [['act','按 SOS'],['pop','倒數 5 秒'],['bad','已通知家人']],
+    [['cane','偵測到跌倒'],['pop','倒數 15 秒'],['ok','我沒事・取消']]]},
+  {name:'位置',chains:[
+    [['pop','現在位置（地圖）'],['act','按「重新定位」'],['ok','位置更新']],
+    [['act','切到「今天足跡」'],['pop','路線＋停留點'],['ok','步數・距離・時間']]]},
+  {name:'家屬',chains:[
+    [['pop','長輩狀態'],['act','按「看今天足跡」'],['screen','位置・今天足跡']],
+    [['act','按「邀請家人」'],['pop','邀請碼視窗'],['ok','家人加入']],
+    [['act','開關通知設定'],['ok','家人收到通知']]]},
+  {name:'緊急聯絡',chains:[
+    [['act','按「撥打」'],['pop','通話畫面'],['act','掛斷']],
+    [['act','填寫並「加入」'],['ok','新增聯絡人']],
+    [['act','按「刪除」'],['pop','確認刪除'],['ok','已刪除']]]},
+  {name:'使用說明',chains:[
+    [['pop','開始使用 5 步驟'],['pop','按鈕說明・常見問題']],
+    [['act','調整字體大小'],['ok','字變大']],
+    [['act','上傳台語客語錄音'],['ok','拐杖改播錄音']]]}
+];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawMap(){
+  const svg=document.getElementById('map');
+  const NW=150,NH=40,GAP=34,ROW=54,BAND_GAP=22,X0=240,TABX=96,TABW=110;
+  let y=20,parts=[],maxX=0;
+  const C={screen:[css('--brand'),css('--brand-ink'),css('--brand'),''],pop:[css('--pop-bg'),css('--fg'),css('--brand'),'6 4'],
+    act:[css('--sun'),css('--sun-ink'),css('--sun'),''],cane:[css('--sys-bg'),css('--sys'),css('--sys'),''],
+    ok:[css('--ok-bg'),css('--ok'),css('--ok-bg'),''],bad:[css('--bad-bg'),css('--bad'),css('--bad-bg'),'']};
+  const line=css('--muted');
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const node=(x,y,w,type,label)=>{const [bg,fg,st,dash]=C[type];const r=type==='act'?NH/2:8;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${NH}" rx="${r}" fill="${bg}" stroke="${st}" stroke-width="2" ${dash?`stroke-dasharray="${dash}"`:''}/><text x="${x+w/2}" y="${y+NH/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${fg}">${esc(label)}</text>`};
+  const arrow=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} H${(x1+x2)/2} V${y2} H${x2-6}" fill="none" stroke="${line}" stroke-width="2"/><path d="M${x2-8} ${y2-5} L${x2} ${y2} L${x2-8} ${y2+5}Z" fill="${line}"/>`;
+  const tabCenters=[];
+  TABS.forEach(tb=>{
+    const h=tb.chains.length*ROW-(ROW-NH);const cy=y+h/2;
+    parts.push(`<rect x="${TABX}" y="${y-8}" width="${X0+4*(NW+GAP)-TABX+6}" height="${h+16}" rx="12" fill="none" stroke="${css('--line')}" stroke-width="1.5"/>`);
+    parts.push(node(TABX+10,cy-NH/2,TABW,'screen',tb.name));
+    tabCenters.push(cy);
+    tb.chains.forEach((ch,i)=>{const ry=y+i*ROW;
+      parts.push(arrow(TABX+10+TABW,cy,X0,ry+NH/2));
+      ch.forEach((n,j)=>{const x=X0+j*(NW+GAP);parts.push(node(x,ry,NW,n[0],n[1]));maxX=Math.max(maxX,x+NW);
+        if(j)parts.push(`<path d="M${x-GAP+2} ${ry+NH/2} H${x-6}" stroke="${line}" stroke-width="2"/><path d="M${x-8} ${ry+NH/2-5} L${x} ${ry+NH/2} L${x-8} ${ry+NH/2+5}Z" fill="${line}"/>`)});
+    });
+    y+=h+16+BAND_GAP;
+  });
+  // left spine: open app -> bottom tab bar -> each tab
+  const top=tabCenters[0],bot=tabCenters[tabCenters.length-1];
+  const sx=46;
+  let left=`<rect x="4" y="${top-58}" width="84" height="36" rx="18" fill="${css('--fg')}"/><text x="46" y="${top-35}" text-anchor="middle" font-size="13" font-weight="700" fill="${css('--paper')}">開啟 App</text>`;
+  left+=`<path d="M${sx} ${top-22} V${bot}" stroke="${css('--brand')}" stroke-width="4" fill="none"/>`;
+  tabCenters.forEach(c=>{left+=`<path d="M${sx} ${c} H${TABX+4}" stroke="${css('--brand')}" stroke-width="4"/><circle cx="${sx}" cy="${c}" r="6" fill="${css('--brand')}"/>`});
+  left+=`<text x="${sx-14}" y="${(top+bot)/2}" font-size="13" font-weight="700" fill="${css('--brand')}" text-anchor="middle" transform="rotate(-90 ${sx-14} ${(top+bot)/2})">底部選單（隨時切換）</text>`;
+  // global language
+  const gx=maxX+40;
+  left+=`<g><rect x="${gx}" y="${top-58}" width="150" height="36" rx="18" fill="${css('--sun')}"/><text x="${gx+75}" y="${top-35}" text-anchor="middle" font-size="13" font-weight="700" fill="${css('--sun-ink')}">按左上角「語言」</text>
+    <path d="M${gx+75} ${top-22} V${top-6}" stroke="${line}" stroke-width="2"/><path d="M${gx+70} ${top-12} L${gx+75} ${top-4} L${gx+80} ${top-12}Z" fill="${line}"/>
+    ${node(gx,top-4,150,'pop','選 7 種語言')}
+    <path d="M${gx+75} ${top+NH-4} V${top+NH+12}" stroke="${line}" stroke-width="2"/><path d="M${gx+70} ${top+NH+6} L${gx+75} ${top+NH+14} L${gx+80} ${top+NH+6}Z" fill="${line}"/>
+    ${node(gx,top+NH+14,150,'ok','畫面＋語音換語言')}
+    <text x="${gx+75}" y="${top+NH*2+40}" text-anchor="middle" font-size="12" fill="${line}">每個分頁都可以用</text></g>`;
+  const W=gx+170,H=y+10-BAND_GAP+70;
+  svg.setAttribute('viewBox',`0 ${-50} ${W} ${H}`);
+  svg.style.minWidth=Math.round(W*0.92)+'px';
+  svg.innerHTML=`<g font-family="${css('--f')}">${left}${parts.join('')}</g>`;
+}
+
+/* ---------- task flows ---------- */
+const FLOWS=[
+  {t:'第一次使用：連接拐杖',who:'長輩、家屬',steps:[['screen','開啟 App'],['act','左上角選語言'],['screen','首頁'],['act','按「連接拐杖」'],['pop','搜尋拐杖中'],['pop','找到 安心杖 A1'],['act','點選拐杖'],['pop','連接中'],['ok','已連接'],['cane','拐杖說「已連接」']],
+   branch:[['找不到','[["pop","搜尋拐杖中"],["act","按「取消」"],["screen","回到首頁"]]']]},
+  {t:'出門導航：轉彎提示',who:'長輩',steps:[['ok','拐杖已連接'],['cane','快到路口'],['cane','拐杖說「請向左轉」'],['q','現在是晚上嗎？']],
+   branch:[['是','[["cane","地板投影左轉箭頭"],["act","長輩轉彎"]]'],['否','[["cane","只有語音提示"],["act","長輩轉彎"]]']],
+   after:[['screen','位置與足跡更新']]},
+  {t:'緊急求救 SOS',who:'長輩',steps:[['act','按 SOS（或拐杖連按 3 下）'],['pop','倒數 5 秒']],
+   branch:[['取消','[["act","按「取消」"],["screen","回到原畫面"]]'],['送出','[["act","按「立即送出」或時間到"],["bad","傳位置給緊急聯絡人"],["cane","拐杖說「已通知家人」"],["screen","家屬時間軸記錄"]]']]},
+  {t:'跌倒偵測',who:'長輩、家屬',steps:[['cane','拐杖偵測到跌倒'],['cane','拐杖問「您還好嗎？」'],['pop','倒數 15 秒']],
+   branch:[['沒事','[["act","按「我沒事」"],["ok","取消，不通知"],["screen","記錄在時間軸"]]'],['需要幫忙','[["act","按「我需要幫忙」或時間到"],["bad","通知家人與聯絡人"]]']]},
+  {t:'家屬查看長輩',who:'家屬、看護',steps:[['screen','家屬分頁'],['pop','看狀態：安全範圍內／外'],['act','按「看今天足跡」'],['screen','位置・今天足跡'],['ok','路線、停留點、步數']],
+   branch:[['收到通知時','[["bad","離開安全範圍／跌倒／電量低"],["screen","打開位置分頁"],["act","按「撥打」聯絡"]]']]},
+  {t:'台語／客家話語音設定',who:'組員、家屬',steps:[['screen','使用說明'],['pop','語音錄音區'],['act','選台語或客家話'],['act','每句按「上傳錄音」'],['ok','已有錄音']],
+   branch:[['之後使用','[["act","介面切到台語／客家話"],["cane","拐杖播放真人錄音"]]'],['還沒錄','[["cane","先用華語念"],["pop","提醒哪句還沒錄"]]']]}
+];
+function chip([type,label]){return `<span class="k ${type}">${label.replace(/</g,'&lt;')}</span>`}
+function chain(arr){return arr.map(chip).join('<span class="arr" aria-hidden="true">→</span>')}
+document.getElementById('flows').innerHTML=FLOWS.map(f=>`<div class="panel flow"><h3>${f.t}<small>（${f.who}）</small></h3>
+  <div class="chain">${chain(f.steps)}</div>
+  ${f.branch?`<div class="branch">${f.branch.map(([lab,j])=>`<div class="chain"><span class="lab">${lab} ↳</span>${chain(JSON.parse(j))}</div>`).join('')}</div>`:''}
+  ${f.after?`<div class="chain"><span class="lab note" style="font-weight:900">最後 ↳</span>${chain(f.after)}</div>`:''}</div>`).join('');
+
+drawMap();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',drawMap);
+new MutationObserver(drawMap).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+document.fonts&&document.fonts.ready.then(drawMap);
+</script>
+
+</body>
+</html>

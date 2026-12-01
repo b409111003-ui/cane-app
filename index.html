@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>安心杖 App 原型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: one phone-sized column, sticky status header, big tab bar at the bottom; desktop shows it in a device frame */
+:root{
+  --bg:#e7ecef; --screen:#f8fafb; --card:#ffffff; --fg:#14232e; --muted:#4f6170; --line:#d5dde3;
+  --brand:#0f4c5c; --brand-ink:#ffffff; --sun:#f4b400; --sun-ink:#1d1600;
+  --ok:#1d7a46; --ok-bg:#e2f4ea; --warn:#a85d00; --warn-bg:#fff1d9; --bad:#c62828; --bad-bg:#fde6e6;
+  --floor:#1b2228; --shadow:0 1px 2px rgba(15,40,55,.08),0 6px 20px rgba(15,40,55,.06);
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1216; --screen:#111b21; --card:#1a262e; --fg:#eef3f6; --muted:#a9b8c3; --line:#2b3a44;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#1d1600;
+  --ok:#6fd49a; --ok-bg:#123522; --warn:#ffbf66; --warn-bg:#3a2a10; --bad:#ff7a7a; --bad-bg:#3d1616;
+  --floor:#05080a; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1216; --screen:#111b21; --card:#1a262e; --fg:#eef3f6; --muted:#a9b8c3; --line:#2b3a44;
+  --brand:#5fb7c9; --brand-ink:#06232b; --sun:#ffc93d; --sun-ink:#1d1600;
+  --ok:#6fd49a; --ok-bg:#123522; --warn:#ffbf66; --warn-bg:#3a2a10; --bad:#ff7a7a; --bad-bg:#3d1616;
+  --floor:#05080a; --shadow:none; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:18px;line-height:1.55;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.25}
+p{margin:0}
+
+.device{max-width:430px;margin:0 auto;min-height:100%;background:var(--screen);display:flex;flex-direction:column;position:relative}
+@media (min-width:520px){
+  body{padding-block:24px}
+  .device{min-height:calc(100% - 0px);height:880px;max-height:calc(100vh - 48px);border-radius:36px;overflow:hidden;
+    border:10px solid #1c262c;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink);
+  padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar h1{font-size:22px;font-weight:900;letter-spacing:.04em}
+.top-stat{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa7b0;flex:none}
+.dot.on{background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.3)}
+
+main{flex:1;overflow-y:auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:16px}
+[hidden]{display:none!important}
+.view{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:20px;font-weight:700}
+.label{font-size:14px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.muted{color:var(--muted);font-size:16px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+.btn{min-height:56px;border-radius:14px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);
+  font-size:19px;font-weight:700;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.wide{width:100%}
+.btn:active{transform:translateY(1px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* connection */
+.conn{display:flex;gap:14px;align-items:center}
+.conn-ico{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--bad-bg);color:var(--bad)}
+.conn.on .conn-ico{background:var(--ok-bg);color:var(--ok)}
+.conn-state{font-size:24px;font-weight:900}
+.conn.on .conn-state{color:var(--ok)} .conn:not(.on) .conn-state{color:var(--bad)}
+
+/* battery */
+.batt{display:flex;align-items:center;gap:14px}
+.batt-shell{flex:1;height:34px;border:3px solid var(--fg);border-radius:8px;position:relative;padding:3px}
+.batt-shell::after{content:"";position:absolute;right:-9px;top:8px;width:6px;height:12px;background:var(--fg);border-radius:0 3px 3px 0}
+.batt-fill{height:100%;border-radius:4px;background:var(--ok);transition:width .6s}
+.batt-fill.low{background:var(--bad)} .batt-fill.mid{background:var(--sun)}
+.batt-num{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;min-width:92px;text-align:right}
+
+/* toggles */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+.toggle-row+.toggle-row{border-top:1px solid var(--line);padding-top:14px}
+.toggle-row b{font-size:19px;display:block}
+.sw{appearance:none;width:68px;height:38px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;border:0}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw:checked{background:var(--ok)} .sw:checked::after{left:34px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--brand);border-radius:12px;overflow:hidden}
+.seg button{min-height:48px;border:0;background:transparent;font-weight:700;color:var(--brand)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+
+/* nav demo + floor projection */
+.floor{background:var(--floor);border-radius:14px;height:170px;position:relative;overflow:hidden;display:grid;place-items:center}
+.floor::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 40px,transparent 40px 80px)}
+.floor .beam{position:absolute;bottom:-40px;width:260px;height:200px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,214,80,.28),transparent 65%);opacity:0;transition:opacity .4s}
+.floor.lit .beam{opacity:1}
+.arrow{width:120px;height:90px;opacity:0;transform:perspective(300px) rotateX(48deg) scale(.9);transition:opacity .3s,transform .3s;filter:drop-shadow(0 0 12px rgba(255,214,80,.9))}
+.floor.lit .arrow{opacity:1;transform:perspective(300px) rotateX(48deg) scale(1.1)}
+.floor-cap{position:absolute;left:12px;bottom:10px;font-size:14px;color:#cfd8de}
+.speech{background:var(--warn-bg);color:var(--fg);border-radius:14px;padding:12px 14px;font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center;min-height:56px}
+
+.sos{min-height:88px;border-radius:20px;border:0;background:var(--bad);color:#fff;font-size:28px;font-weight:900;letter-spacing:.1em;
+  display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 6px 0 rgba(120,0,0,.35)}
+.sos small{display:block;font-size:15px;font-weight:500;letter-spacing:0}
+
+/* map */
+.map{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e9efe6;aspect-ratio:1/0.85;max-width:100%;position:relative}
+.map svg{width:100%;height:100%;display:block}
+.addr{font-size:21px;font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:17px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* family */
+.person{display:flex;align-items:center;gap:14px}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;flex:none;background:var(--brand);color:var(--brand-ink)}
+.person .grow{flex:1;min-width:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.timeline time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* contacts */
+.contact{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.contact:first-of-type{border-top:0}
+.contact .grow{flex:1;min-width:0}
+.contact b{font-size:20px}
+.contact .num{font-size:18px;font-variant-numeric:tabular-nums;color:var(--muted);user-select:all}
+.call{min-width:84px;min-height:56px;border-radius:14px;border:0;background:var(--ok);color:#fff;font-weight:700;font-size:18px}
+.del{border:0;background:transparent;color:var(--muted);font-size:15px;text-decoration:underline;padding:4px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input,.field select{min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--screen);color:var(--fg);font:inherit;padding:8px 12px}
+
+/* guide */
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;counter-increment:s}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--sun);color:var(--sun-ink);font-weight:900;font-size:22px;display:grid;place-items:center}
+.steps b{font-size:19px;display:block}
+details{border-top:1px solid var(--line);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:700;cursor:pointer;font-size:18px;min-height:32px}
+details p{margin-top:8px;color:var(--muted)}
+
+/* tab bar */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;z-index:5}
+.tabs button{border:0;background:transparent;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:700;color:var(--muted);border-radius:12px}
+.tabs button svg{width:28px;height:28px}
+.tabs button[aria-current="page"]{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(5,15,20,.6);display:grid;place-items:center;padding:20px}
+.sheet{background:var(--card);color:var(--fg);border-radius:22px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;text-align:center}
+.sheet h2{font-size:26px}
+.sheet.alarm{background:var(--bad);color:#fff}
+.big-count{font-size:72px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.spinner{width:56px;height:56px;margin:0 auto;border-radius:50%;border:6px solid var(--line);border-top-color:var(--brand);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.found{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:2px solid var(--brand);border-radius:14px;background:transparent;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--screen);padding:12px 18px;border-radius:14px;font-weight:700;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.sim-note{font-size:14px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700;900&display=swap">
+<style>
+:root{--f:"Noto Sans TC","Noto Sans Thai","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.chip,.langbtn{white-space:nowrap}
+.langbtn{border:2px solid rgba(255,255,255,.5);background:transparent;color:inherit;border-radius:999px;min-height:40px;padding:2px 12px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.langs button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:transparent;font-size:19px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.langs button small{font-size:13px;color:var(--muted);font-weight:500}
+.langs button[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.sel{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--screen);color:var(--fg);font:inherit;font-weight:700;padding:6px 10px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.stats span{font-size:14px;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:6px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stops li{display:grid;grid-template-columns:34px 64px 1fr;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.stops li:first-child{border-top:0}
+.stops .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.stops time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.seg.two{grid-template-columns:1fr 1fr}
+.recrow{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.recrow:first-child{border-top:0}
+.recrow .grow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.recbtns{display:flex;gap:10px;flex-wrap:wrap}
+.recbtns .btn{flex:1;min-height:50px;font-size:17px}
+</style>
+
+<div class="device">
+  <header class="topbar">
+    <div class="top-left">
+      <h1 data-t="app">安心杖</h1>
+      <button class="langbtn" id="langBtn" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg><span id="langName">中文</span></button>
+    </div>
+    <div class="top-stat">
+      <span class="chip"><span class="dot" id="topDot"></span><span id="topConn">未連接</span></span>
+      <span class="chip" id="topBatt">🔋 --</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 首頁 -->
+    <section class="view" id="v-home">
+      <div class="banner" id="lowBatt" hidden>⚠️ <span data-t="low_batt"></span></div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_conn"></span>
+        <div class="conn" id="connBox">
+          <div class="conn-ico" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
+          </div>
+          <div>
+            <div class="conn-state" id="connState"></div>
+            <div class="muted" id="connSub"></div>
+          </div>
+        </div>
+        <button class="btn wide" id="pairBtn"></button>
+      </div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_batt"></span>
+        <div class="batt">
+          <div class="batt-shell"><div class="batt-fill" id="battFill" style="width:0%"></div></div>
+          <div class="batt-num" id="battNum">--</div>
+        </div>
+        <p class="muted" id="battHint"></p>
+      </div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_settings"></span>
+        <div class="toggle-row">
+          <div><b data-t="voice"></b><span class="muted" data-t="voice_sub"></span></div>
+          <input type="checkbox" class="sw" id="swVoice" checked data-ta="voice">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
+          <div><b style="font-size:19px" data-t="cane_lang"></b><br><span class="muted" data-t="cane_lang_sub"></span></div>
+          <select class="sel" id="caneLang" data-ta="cane_lang"></select>
+        </div>
+        <div class="toggle-row" style="border-top:1px solid var(--line);padding-top:14px">
+          <div><b data-t="fall"></b><span class="muted" data-t="fall_sub"></span></div>
+          <input type="checkbox" class="sw" id="swFall" checked data-ta="fall">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
+          <div><b style="font-size:19px" data-t="proj"></b><br><span class="muted" data-t="proj_sub"></span></div>
+          <div class="seg" role="group" data-ta="proj">
+            <button data-proj="auto" aria-pressed="true" data-t="auto"></button>
+            <button data-proj="on" aria-pressed="false" data-t="on"></button>
+            <button data-proj="off" aria-pressed="false" data-t="off"></button>
+          </div>
+          <span class="muted" id="projHint"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row between"><span class="label" data-t="lbl_demo"></span><span class="pill warn" data-t="sim"></span></div>
+        <div class="toggle-row"><div><b data-t="is_night"></b><span class="muted" data-t="is_night_sub"></span></div><input type="checkbox" class="sw" id="swNight" checked data-ta="is_night"></div>
+        <div class="floor" id="floor">
+          <div class="beam"></div>
+          <svg class="arrow" viewBox="0 0 120 90" aria-hidden="true"><path id="arrowPath" d="M50 10 L10 45 L50 80 L50 58 L110 58 L110 32 L50 32 Z" fill="#ffd650"/></svg>
+          <span class="floor-cap" id="floorCap"></span>
+        </div>
+        <div class="speech">🔈 <span id="speechText"></span></div>
+        <div class="grid2">
+          <button class="btn" data-turn="left">⬅ <span data-t="btn_left"></span></button>
+          <button class="btn" data-turn="right"><span data-t="btn_right"></span> ➡</button>
+        </div>
+        <button class="btn ghost wide" data-turn="straight">⬆ <span data-t="btn_straight"></span></button>
+      </div>
+
+      <button class="sos" id="sosBtn">SOS<span><small data-t="sos_tap"></small></span></button>
+      <button class="btn ghost wide" id="fallDemo" data-t="fall_demo"></button>
+      <p class="sim-note" data-t="sim_note"></p>
+    </section>
+
+    <!-- 位置 -->
+    <section class="view" id="v-map" hidden>
+      <div class="seg two" role="group" data-ta="t_map">
+        <button data-mapmode="now" aria-pressed="true" data-t="now_tab"></button>
+        <button data-mapmode="day" aria-pressed="false" data-t="trail_tab"></button>
+      </div>
+      <div class="card">
+        <span class="label" id="mapLabel"></span>
+        <div class="map">
+          <svg viewBox="0 0 400 340" role="img" data-ta="lbl_loc">
+            <rect width="400" height="340" fill="#e6ede2"/>
+            <rect x="250" y="20" width="130" height="110" rx="10" fill="#c8e2bf"/>
+            <text x="315" y="80" text-anchor="middle" font-size="15" fill="#3f6b38" font-family="Noto Sans TC,Noto Sans Thai,sans-serif" data-t="map_park"></text>
+            <rect x="12" y="285" width="56" height="44" rx="6" fill="#f3dcc0"/>
+            <text x="40" y="312" text-anchor="middle" font-size="13" fill="#7a4a12" font-family="Noto Sans TC,Noto Sans Thai,sans-serif" data-t="map_market"></text>
+            <path d="M0 160 H400" stroke="#fff" stroke-width="26"/>
+            <path d="M200 0 V340" stroke="#fff" stroke-width="26"/>
+            <path d="M0 270 H400" stroke="#fff" stroke-width="16"/>
+            <path d="M80 0 V340" stroke="#fff" stroke-width="16"/>
+            <text x="12" y="150" font-size="13" fill="#6b7a74" font-family="Noto Sans TC,sans-serif">信義路</text>
+            <text x="208" y="330" font-size="13" fill="#6b7a74" font-family="Noto Sans TC,sans-serif">新生南路</text>
+            <circle cx="120" cy="230" r="70" fill="rgba(15,76,92,.08)" stroke="#0f4c5c" stroke-dasharray="6 6" stroke-width="2"/>
+            <g transform="translate(120 230)"><rect x="-14" y="-12" width="28" height="22" rx="3" fill="#0f4c5c"/><path d="M-18 -10 L0 -26 L18 -10Z" fill="#0f4c5c"/></g>
+            <text x="120" y="258" text-anchor="middle" font-size="13" fill="#0f4c5c" font-weight="700" font-family="Noto Sans TC,Noto Sans Thai,sans-serif" data-t="map_home"></text>
+            <g id="layerNow">
+              <polyline id="trail" points="" fill="none" stroke="#f4b400" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+              <g id="caneDot"><circle r="22" fill="rgba(198,40,40,.18)"><animate attributeName="r" values="14;26;14" dur="2s" repeatCount="indefinite"/></circle><circle r="11" fill="#c62828" stroke="#fff" stroke-width="4"/></g>
+            </g>
+            <g id="layerDay" style="display:none">
+              <polyline points="120,230 120,160 200,160 200,100 240,90 270,80 300,95 270,80 240,90 200,100 200,160 130,166 126,230" fill="none" stroke="#e08a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+              <polyline points="114,236 86,262 80,282 60,300 40,305" fill="none" stroke="#2a7f9e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 0" opacity=".95"/>
+              <g font-family="sans-serif" font-size="13" font-weight="900" text-anchor="middle">
+                <circle cx="120" cy="214" r="12" fill="#e08a00" stroke="#fff" stroke-width="3"/><text x="120" y="219" fill="#fff">1</text>
+                <circle cx="300" cy="95" r="12" fill="#e08a00" stroke="#fff" stroke-width="3"/><text x="300" y="100" fill="#fff">2</text>
+                <circle cx="140" cy="214" r="12" fill="#e08a00" stroke="#fff" stroke-width="3"/><text x="140" y="219" fill="#fff">3</text>
+                <circle cx="40" cy="290" r="12" fill="#2a7f9e" stroke="#fff" stroke-width="3"/><text x="40" y="295" fill="#fff">4</text>
+                <circle cx="100" cy="230" r="12" fill="#2a7f9e" stroke="#fff" stroke-width="3"/><text x="100" y="235" fill="#fff">5</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div id="nowInfo" style="display:flex;flex-direction:column;gap:12px">
+          <div class="addr" id="addr"></div>
+          <dl class="kv">
+            <dt data-t="updated"></dt><dd id="locTime">--</dd>
+            <dt data-t="accuracy"></dt><dd data-t="accuracy_v"></dd>
+            <dt data-t="home_dist"></dt><dd id="homeDist">--</dd>
+          </dl>
+          <button class="btn wide" id="refreshLoc" data-t="refresh"></button>
+        </div>
+
+        <div id="dayInfo" style="display:none;flex-direction:column;gap:12px">
+          <div class="legend"><span><i style="background:#e08a00"></i><span data-t="morning"></span></span><span><i style="background:#2a7f9e"></i><span data-t="afternoon"></span></span></div>
+          <div class="stats">
+            <div><b>4,820</b><span data-t="steps"></span></div>
+            <div><b id="distV"></b><span data-t="distance"></span></div>
+            <div><b id="outV"></b><span data-t="outside"></span></div>
+          </div>
+          <ol class="stops" id="stops"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 家屬 -->
+    <section class="view" id="v-family" hidden>
+      <div class="card">
+        <div class="row between"><span class="label" data-t="lbl_status"></span><span class="pill ok" id="famState"></span></div>
+        <div class="person">
+          <div class="avatar">王</div>
+          <div class="grow"><b style="font-size:20px" data-t="grandma"></b><div class="muted" id="famWhere"></div></div>
+        </div>
+        <div class="toggle-row" style="border-top:1px solid var(--line);padding-top:14px">
+          <div><b data-t="share"></b><span class="muted" data-t="share_sub"></span></div>
+          <input type="checkbox" class="sw" id="swShare" checked data-ta="share">
+        </div>
+        <button class="btn ghost wide" data-goto="map" data-t="see_trail"></button>
+      </div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_family"></span>
+        <div class="person"><div class="avatar" style="background:var(--sun);color:var(--sun-ink)">美</div><div class="grow"><b data-t="daughter"></b><div class="muted" data-t="tracking"></div></div><span class="pill ok" data-t="joined"></span></div>
+        <div class="person"><div class="avatar" style="background:var(--sun);color:var(--sun-ink)">明</div><div class="grow"><b data-t="son"></b><div class="muted" data-t="tracking"></div></div><span class="pill ok" data-t="joined"></span></div>
+        <div class="person"><div class="avatar" style="background:var(--sun);color:var(--sun-ink)">S</div><div class="grow"><b data-t="carer"></b><div class="muted" data-t="tracking"></div></div><span class="pill ok" data-t="joined"></span></div>
+        <button class="btn ghost wide" id="inviteBtn" data-t="invite"></button>
+      </div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_notify"></span>
+        <div class="toggle-row"><div><b data-t="n_geo"></b><span class="muted" data-t="n_geo_sub"></span></div><input type="checkbox" class="sw" id="nGeo" checked data-ta="n_geo"></div>
+        <div class="toggle-row"><div><b data-t="n_fall"></b><span class="muted" data-t="n_fall_sub"></span></div><input type="checkbox" class="sw" id="nFall" checked data-ta="n_fall"></div>
+        <div class="toggle-row"><div><b data-t="n_batt"></b><span class="muted" data-t="n_batt_sub"></span></div><input type="checkbox" class="sw" id="nBatt" checked data-ta="n_batt"></div>
+      </div>
+
+      <div class="card">
+        <span class="label" data-t="lbl_log"></span>
+        <ul class="timeline" id="timeline"></ul>
+      </div>
+    </section>
+
+    <!-- 緊急聯絡 -->
+    <section class="view" id="v-sos" hidden>
+      <button class="sos" id="sosBtn2">SOS<span><small data-t="sos_all"></small></span></button>
+      <div class="card">
+        <span class="label" data-t="lbl_contacts"></span>
+        <div id="contactList"></div>
+      </div>
+      <form class="card" id="addForm">
+        <h2 data-t="add_title"></h2>
+        <div class="field"><label for="cName" data-t="f_name"></label><input id="cName" data-tp="ph_name" required></div>
+        <div class="field"><label for="cPhone" data-t="f_phone"></label><input id="cPhone" inputmode="tel" data-tp="ph_phone" required></div>
+        <button class="btn sun wide" type="submit" data-t="add_btn"></button>
+      </form>
+    </section>
+
+    <!-- 使用說明 -->
+    <section class="view" id="v-guide" hidden>
+      <div class="card">
+        <h2 data-t="g_title"></h2>
+        <ol class="steps">
+          <li><div><b data-t="s1"></b><span class="muted" data-t="s1d"></span></div></li>
+          <li><div><b data-t="s2"></b><span class="muted" data-t="s2d"></span></div></li>
+          <li><div><b data-t="s3"></b><span class="muted" data-t="s3d"></span></div></li>
+          <li><div><b data-t="s4"></b><span class="muted" data-t="s4d"></span></div></li>
+          <li><div><b data-t="s5"></b><span class="muted" data-t="s5d"></span></div></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2 data-t="b_title"></h2>
+        <dl class="kv">
+          <dt data-t="b1"></dt><dd data-t="b1v"></dd>
+          <dt data-t="b2"></dt><dd data-t="b2v"></dd>
+          <dt data-t="b3"></dt><dd data-t="b3v"></dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h2 data-t="faq"></h2>
+        <details><summary data-t="q1"></summary><p data-t="a1"></p></details>
+        <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
+        <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
+        <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+      </div>
+      <div class="card">
+        <span class="label" data-t="display"></span>
+        <div class="seg" role="group" data-ta="display">
+          <button data-fs="18" aria-pressed="true" data-t="fs1"></button>
+          <button data-fs="21" aria-pressed="false" data-t="fs2"></button>
+          <button data-fs="24" aria-pressed="false" data-t="fs3"></button>
+        </div>
+        <button class="btn ghost wide" id="langBtn2">🌐 <span data-t="lang_pick"></span></button>
+      </div>
+      <div class="card" id="recCard">
+        <h2 data-t="rec_title"></h2>
+        <p class="muted" data-t="rec_sub"></p>
+        <div class="seg two" role="group" data-ta="rec_title">
+          <button data-reclang="tw" aria-pressed="true">台語</button>
+          <button data-reclang="hk" aria-pressed="false">客家話</button>
+        </div>
+        <div id="recList"></div>
+        <p class="muted" id="recNote"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" data-ta="menu">
+    <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="t_home"></span></button>
+    <button data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="t_map"></span></button>
+    <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/></svg><span data-t="t_family"></span></button>
+    <button data-tab="sos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="t_sos"></span></button>
+    <button data-tab="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span data-t="t_guide"></span></button>
+  </nav>
+</div>
+
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- languages: [中文, 台語, English, Indonesia, Tiếng Việt, ไทย] ---------- */
+const LANGS=[
+  {id:'zh',name:'中文',sub:'華語',html:'zh-Hant-TW',tts:'zh-TW'},
+  {id:'tw',name:'台語',sub:'Tâi-gí',html:'nan-Hant-TW',tts:'zh-TW',rec:true},
+  {id:'hk',name:'客家話',sub:'Hak-kâ-fa',html:'hak-Hant-TW',tts:'zh-TW',rec:true},
+  {id:'en',name:'English',sub:'英文',html:'en',tts:'en-US'},
+  {id:'id',name:'Bahasa Indonesia',sub:'印尼文',html:'id',tts:'id-ID'},
+  {id:'vi',name:'Tiếng Việt',sub:'越南文',html:'vi',tts:'vi-VN'},
+  {id:'th',name:'ภาษาไทย',sub:'泰文',html:'th',tts:'th-TH'}];
+const T={
+app:['安心杖','安心杖','安心杖','SafeCane','SafeCane','SafeCane','SafeCane'],
+conn_on:['已連接','有連著','有連等','Connected','Terhubung','Đã kết nối','เชื่อมต่อแล้ว'],
+conn_off:['未連接','無連著','無連等','Not connected','Tidak terhubung','Chưa kết nối','ยังไม่เชื่อมต่อ'],
+low_batt:['拐杖電量偏低，請盡快充電','柺仔賰無偌濟電矣，緊去充電','柺棍个電無麼个了，愛緊充電','Cane battery is low. Please charge it soon.','Baterai tongkat lemah. Segera isi daya.','Pin gậy yếu. Hãy sạc sớm.','แบตเตอรี่ไม้เท้าใกล้หมด กรุณาชาร์จ'],
+lbl_conn:['拐杖連接狀態','柺仔連線狀態','柺棍連線狀態','Cane connection','Koneksi tongkat','Kết nối gậy','การเชื่อมต่อไม้เท้า'],
+conn_sub_off:['請按下方按鈕連接拐杖','請揤下跤的鈕仔連柺仔','請㧡下背个鈕仔連柺棍','Tap the button below to connect the cane','Tekan tombol di bawah untuk menghubungkan','Bấm nút bên dưới để kết nối gậy','แตะปุ่มด้านล่างเพื่อเชื่อมต่อไม้เท้า'],
+conn_sub_on:['安心杖 A1・藍牙訊號良好','安心杖 A1・藍牙訊號真好','安心杖 A1・藍牙訊號當好','SafeCane A1 · Bluetooth signal good','SafeCane A1 · Sinyal Bluetooth baik','SafeCane A1 · Tín hiệu Bluetooth tốt','SafeCane A1 · สัญญาณบลูทูธดี'],
+pair:['連接拐杖','連柺仔','連柺棍','Connect cane','Hubungkan tongkat','Kết nối gậy','เชื่อมต่อไม้เท้า'],
+unpair:['中斷連接','斷線','斷線','Disconnect','Putuskan','Ngắt kết nối','ยกเลิกการเชื่อมต่อ'],
+lbl_batt:['拐杖電量','柺仔的電','柺棍个電','Cane battery','Baterai tongkat','Pin của gậy','แบตเตอรี่ไม้เท้า'],
+batt_off:['連接後顯示電量','連起來才看會著電','連等正看得著電','Connect to see battery level','Hubungkan untuk melihat baterai','Kết nối để xem pin','เชื่อมต่อเพื่อดูแบตเตอรี่'],
+batt_on:['大約還可以使用 {h} 小時','大約閣會當用 {h} 點鐘','大約還做得用 {h} 點鐘','About {h} hours left','Sisa sekitar {h} jam','Còn khoảng {h} giờ','ใช้ได้อีกประมาณ {h} ชั่วโมง'],
+lbl_settings:['拐杖功能設定','柺仔功能設定','柺棍功能設定','Cane settings','Pengaturan tongkat','Cài đặt gậy','ตั้งค่าไม้เท้า'],
+voice:['語音提示','聲音提醒','聲音提醒','Voice prompts','Petunjuk suara','Nhắc bằng giọng nói','เสียงแนะนำ'],
+voice_sub:['轉彎時說「請向左轉」','欲斡角的時會講「請對倒手爿斡」','愛轉彎个時節會講「請向左手片轉」','Says “turn left” before a turn','Bilang “belok kiri” sebelum belokan','Nói “rẽ trái” trước khi rẽ','พูดว่า “เลี้ยวซ้าย” ก่อนถึงทางเลี้ยว'],
+cane_lang:['拐杖說話的語言','柺仔講話的話語','柺棍講話个話','Cane voice language','Bahasa suara tongkat','Ngôn ngữ giọng nói của gậy','ภาษาเสียงของไม้เท้า'],
+cane_lang_sub:['選長輩聽得懂的語言，可以和畫面語言不同','揀序大人聽有的話，會使佮畫面無仝','揀老人家聽得識个話，做得同畫面無共樣','Pick what the elder understands. It can differ from the screen language.','Pilih bahasa yang dimengerti lansia. Boleh beda dengan bahasa layar.','Chọn ngôn ngữ người già hiểu, có thể khác ngôn ngữ màn hình.','เลือกภาษาที่ผู้สูงอายุเข้าใจ ไม่จำเป็นต้องตรงกับภาษาหน้าจอ'],
+fall:['跌倒偵測','跋倒偵測','跌倒偵測','Fall detection','Deteksi jatuh','Phát hiện té ngã','ตรวจจับการล้ม'],
+fall_sub:['跌倒時自動通知家屬','跋倒的時自動通知厝裡的人','跌倒个時節自動通知屋家人','Alerts family automatically after a fall','Otomatis memberi tahu keluarga jika jatuh','Tự động báo người nhà khi té ngã','แจ้งครอบครัวอัตโนมัติเมื่อล้ม'],
+proj:['夜間地板投影','暗時塗跤投影','暗晡頭地泥投影','Night floor arrows','Panah lantai malam hari','Mũi tên chiếu sàn ban đêm','ลูกศรฉายพื้นตอนกลางคืน'],
+proj_sub:['在地上投出左右箭頭','佇塗跤照出倒手、正手的箭頭','在地泥照出左手、右手个箭頭','Projects left/right arrows on the ground','Memproyeksikan panah kiri/kanan di lantai','Chiếu mũi tên trái/phải xuống đất','ฉายลูกศรซ้าย/ขวาบนพื้น'],
+auto:['自動','自動','自動','Auto','Otomatis','Tự động','อัตโนมัติ'],
+on:['開啟','開','開','On','Nyala','Bật','เปิด'],
+off:['關閉','關','關','Off','Mati','Tắt','ปิด'],
+proj_auto:['天黑時自動開啟（目前：{x}）','天暗就自動開（這馬：{x}）','天暗自動開（這下：{x}）','Turns on after dark (now: {x})','Menyala saat gelap (sekarang: {x})','Tự bật khi trời tối (hiện tại: {x})','เปิดเองเมื่อมืด (ตอนนี้: {x})'],
+night:['夜間','暗時','暗晡頭','night','malam','ban đêm','กลางคืน'],
+day:['白天','日時','日時頭','day','siang','ban ngày','กลางวัน'],
+proj_on_hint:['一直投影箭頭','一直照箭頭','一直照箭頭','Arrows always on','Panah selalu menyala','Luôn chiếu mũi tên','ฉายลูกศรตลอด'],
+proj_off_hint:['不投影，只用聲音提示','無照箭頭，干焦用聲音','毋照箭頭，淨用聲音','No arrows, voice only','Tanpa panah, hanya suara','Không chiếu, chỉ giọng nói','ไม่ฉาย ใช้เสียงอย่างเดียว'],
+lbl_demo:['導航提示試用','導航提醒試看覓','導航提醒試看啊','Try navigation prompts','Coba petunjuk navigasi','Thử nhắc chỉ đường','ลองเสียงนำทาง'],
+sim:['模擬','模擬','模擬','Demo','Simulasi','Mô phỏng','จำลอง'],
+is_night:['現在是晚上','這馬是暗時','這下係暗晡頭','It is night now','Sekarang malam','Bây giờ là ban đêm','ตอนนี้กลางคืน'],
+is_night_sub:['切換白天／晚上看看差別','切換日時、暗時看差佇佗','換日時頭、暗晡頭看差在哪','Switch day/night to compare','Ganti siang/malam untuk melihat bedanya','Đổi ngày/đêm để so sánh','สลับกลางวัน/กลางคืนเพื่อดูความต่าง'],
+floor_cap:['地板投影預覽','塗跤投影預覽','地泥投影預覽','Floor projection preview','Pratinjau proyeksi lantai','Xem trước hình chiếu sàn','ตัวอย่างภาพฉายบนพื้น'],
+floor_dir:['地板投影：{d}','塗跤投影：{d}','地泥投影：{d}','Floor arrow: {d}','Panah lantai: {d}','Mũi tên sàn: {d}','ลูกศรบนพื้น: {d}'],
+proj_closed:['投影已關閉','投影關掉矣','投影關忒了','Projection is off','Proyeksi mati','Đã tắt chiếu','ปิดการฉายแล้ว'],
+day_no_proj:['白天不投影（只有聲音）','日時無照（干焦聲音）','日時頭毋照（淨有聲音）','No arrows in daytime (voice only)','Siang hari tanpa panah (hanya suara)','Ban ngày không chiếu (chỉ giọng nói)','กลางวันไม่ฉาย (มีแต่เสียง)'],
+speech_idle:['按下按鈕試聽拐杖的提示','揤鈕仔聽柺仔按怎講','㧡鈕仔聽柺棍仰般講','Tap a button to hear the cane','Tekan tombol untuk mendengar tongkat','Bấm nút để nghe gậy nói','แตะปุ่มเพื่อฟังเสียงไม้เท้า'],
+btn_left:['向左轉','倒手爿斡','左手片轉','Turn left','Belok kiri','Rẽ trái','เลี้ยวซ้าย'],
+btn_right:['向右轉','正手爿斡','右手片轉','Turn right','Belok kanan','Rẽ phải','เลี้ยวขวา'],
+btn_straight:['直走','直直行','直直行','Go straight','Lurus','Đi thẳng','ตรงไป'],
+dir_left:['向左','倒手','左手','left','kiri','trái','ซ้าย'],
+dir_right:['向右','正手','右手','right','kanan','phải','ขวา'],
+dir_straight:['直走','直直行','直直行','straight','lurus','thẳng','ตรงไป'],
+sos_tap:['按一下求救','揤一下討救兵','㧡一下求救','Tap for help','Tekan untuk minta tolong','Bấm để cầu cứu','แตะเพื่อขอความช่วยเหลือ'],
+fall_demo:['模擬：拐杖偵測到跌倒','模擬：柺仔探著跋倒','模擬：柺棍探著跌倒','Demo: cane detects a fall','Simulasi: tongkat mendeteksi jatuh','Mô phỏng: gậy phát hiện té ngã','จำลอง: ไม้เท้าตรวจพบการล้ม'],
+sim_note:['這是展示用原型，拐杖硬體、定位與通話皆為模擬。','這是展示用的原型，柺仔、定位佮電話攏是模擬的。','這係展示用个原型，柺棍、定位同電話全部係模擬个。','This is a demo prototype. The cane, location and calls are simulated.','Ini prototipe demo. Tongkat, lokasi, dan panggilan adalah simulasi.','Đây là bản mẫu trình diễn. Gậy, vị trí và cuộc gọi đều là mô phỏng.','นี่คือต้นแบบสาธิต ไม้เท้า ตำแหน่ง และการโทรเป็นการจำลอง'],
+now_tab:['現在位置','這馬佇佗','這下在哪','Now','Sekarang','Hiện tại','ตอนนี้'],
+trail_tab:['今天足跡','今仔日行過的所在','今晡日行過个地方','Today’s path','Jejak hari ini','Lộ trình hôm nay','เส้นทางวันนี้'],
+lbl_loc:['拐杖現在位置','柺仔這馬佇佗','柺棍這下在哪','Where the cane is now','Lokasi tongkat sekarang','Vị trí gậy hiện tại','ตำแหน่งไม้เท้าตอนนี้'],
+lbl_day:['今天走過的地方','今仔日行過的所在','今晡日行過个地方','Everywhere the cane went today','Tempat yang dikunjungi hari ini','Những nơi đã đi hôm nay','ที่ที่ไปมาวันนี้'],
+map_park:['大安森林公園','大安森林公園','大安森林公園','Da’an Park','Taman Da’an','Công viên Đại An','สวนต้าอัน'],
+map_home:['家','厝','屋家','Home','Rumah','Nhà','บ้าน'],
+map_market:['市場','市仔','市場','Market','Pasar','Chợ','ตลาด'],
+updated:['更新時間','更新時間','更新時間','Updated','Diperbarui','Cập nhật','อัปเดตเมื่อ'],
+accuracy:['定位精準度','定位準度','定位準度','Accuracy','Akurasi','Độ chính xác','ความแม่นยำ'],
+accuracy_v:['約 5 公尺','差不多 5 公尺','差毋多 5 公尺','About 5 m','Sekitar 5 m','Khoảng 5 m','ประมาณ 5 ม.'],
+home_dist:['與家距離','離厝偌遠','離屋家幾遠','From home','Jarak dari rumah','Cách nhà','ห่างจากบ้าน'],
+meters:['{n} 公尺','{n} 公尺','{n} 公尺','{n} m','{n} m','{n} m','{n} ม.'],
+refresh:['重新定位','閣定位一擺','再定位一擺','Update location','Perbarui lokasi','Cập nhật vị trí','อัปเดตตำแหน่ง'],
+loc_updated:['位置已更新','位置更新好矣','位置更新好了','Location updated','Lokasi diperbarui','Đã cập nhật vị trí','อัปเดตตำแหน่งแล้ว'],
+morning:['上午散步','早起散步','朝晨散步','Morning walk','Jalan pagi','Đi dạo buổi sáng','เดินเล่นตอนเช้า'],
+afternoon:['下午去市場','下晡去市仔','下晝去市場','Afternoon market trip','Ke pasar sore hari','Đi chợ buổi chiều','ไปตลาดตอนบ่าย'],
+steps:['步數','步數','步數','Steps','Langkah','Số bước','ก้าว'],
+distance:['距離','路程','路程','Distance','Jarak','Quãng đường','ระยะทาง'],
+outside:['外出時間','出門時間','出門時間','Time out','Waktu di luar','Thời gian ra ngoài','เวลานอกบ้าน'],
+km:['2.6 公里','2.6 公里','2.6 公里','2.6 km','2,6 km','2,6 km','2.6 กม.'],
+dur:['2 小時 25 分','2 點 25 分','2 點 25 分','2 h 25 min','2 jam 25 mnt','2 giờ 25 phút','2 ชม. 25 นาที'],
+st1:['出門散步','出門散步','出門散步','Left home for a walk','Keluar rumah untuk jalan','Ra khỏi nhà đi dạo','ออกจากบ้านไปเดินเล่น'],
+st2:['在大安森林公園休息 30 分鐘','佇大安森林公園歇睏 30 分','在大安森林公園歇睏 30 分','Rested in Da’an Park for 30 min','Istirahat di Taman Da’an 30 menit','Nghỉ ở công viên Đại An 30 phút','พักที่สวนต้าอัน 30 นาที'],
+st3:['平安回到家','平安轉到厝','平安轉屋家','Home safely','Tiba di rumah dengan selamat','Về nhà an toàn','กลับถึงบ้านอย่างปลอดภัย'],
+st4:['到市場買菜','去市仔買菜','去市場買菜','Shopping at the market','Belanja di pasar','Mua đồ ở chợ','ซื้อของที่ตลาด'],
+st5:['平安回到家','平安轉到厝','平安轉屋家','Home safely','Tiba di rumah dengan selamat','Về nhà an toàn','กลับถึงบ้านอย่างปลอดภัย'],
+p0:['家門口','厝門口','屋家門口','Front door','Depan rumah','Trước cửa nhà','หน้าบ้าน'],
+p1:['巷口','巷仔口','巷仔口','End of the lane','Ujung gang','Đầu hẻm','ปากซอย'],
+p2:['信義路三段 巷口','信義路三段 巷仔口','信義路三段 巷仔口','Xinyi Rd Sec. 3, lane entrance','Jl. Xinyi Bag. 3, mulut gang','Đường Tín Nghĩa đoạn 3, đầu hẻm','ถ.ซินอี้ ช่วง 3 ปากซอย'],
+p3:['信義路三段','信義路三段','信義路三段','Xinyi Rd Sec. 3','Jl. Xinyi Bag. 3','Đường Tín Nghĩa đoạn 3','ถ.ซินอี้ ช่วง 3'],
+p4:['信義路 / 新生南路口','信義路、新生南路口','信義路、新生南路口','Xinyi Rd & Xinsheng S. Rd','Persimpangan Xinyi & Xinsheng','Ngã tư Tín Nghĩa & Tân Sinh Nam','แยกซินอี้ / ซินเซิงใต้'],
+p5:['新生南路一段','新生南路一段','新生南路一段','Xinsheng S. Rd Sec. 1','Jl. Xinsheng Selatan Bag. 1','Đường Tân Sinh Nam đoạn 1','ถ.ซินเซิงใต้ ช่วง 1'],
+p6:['新生南路（公園旁）','新生南路（公園邊仔）','新生南路（公園邊）','Xinsheng S. Rd (by the park)','Jl. Xinsheng (dekat taman)','Đường Tân Sinh Nam (cạnh công viên)','ถ.ซินเซิงใต้ (ข้างสวน)'],
+p7:['大安森林公園 入口','大安森林公園 入口','大安森林公園 入口','Da’an Park entrance','Pintu masuk Taman Da’an','Cổng công viên Đại An','ทางเข้าสวนต้าอัน'],
+p8:['大安森林公園 步道','大安森林公園 步道','大安森林公園 步道','Da’an Park footpath','Jalan setapak Taman Da’an','Lối đi công viên Đại An','ทางเดินสวนต้าอัน'],
+sim_tag:['（模擬）','（模擬）','（模擬）',' (demo)',' (simulasi)',' (mô phỏng)',' (จำลอง)'],
+lbl_status:['長輩目前狀態','序大人這馬的狀況','老人家這下个情形','Elder’s status','Status lansia','Tình trạng người già','สถานะผู้สูงอายุ'],
+in_zone:['安全範圍內','佇安全範圍內','在安全範圍內','In safe zone','Di zona aman','Trong vùng an toàn','อยู่ในเขตปลอดภัย'],
+out_zone:['離開安全範圍','離開安全範圍','離開安全範圍','Left safe zone','Keluar zona aman','Ra khỏi vùng an toàn','ออกนอกเขตปลอดภัย'],
+grandma:['王阿嬤','王阿媽','王阿婆','Grandma Wang','Nenek Wang','Bà Vương','คุณยายหวัง'],
+just_now:['{p}・剛剛更新','{p}・拄才更新','{p}・啱啱更新','{p} · just now','{p} · baru saja','{p} · vừa xong','{p} · เมื่อสักครู่'],
+share:['分享位置給家人','共位置分享予厝裡的人','位置分享分屋家人','Share location with family','Bagikan lokasi ke keluarga','Chia sẻ vị trí với người nhà','แชร์ตำแหน่งให้ครอบครัว'],
+share_sub:['家人可在手機上看到位置','厝裡的人用手機就看會著','屋家人用手機就看得著','Family can see it on their phones','Keluarga bisa melihat di ponsel','Người nhà xem được trên điện thoại','ครอบครัวดูได้บนมือถือ'],
+see_trail:['看今天的足跡','看今仔日行過的所在','看今晡日行過个地方','See today’s path','Lihat jejak hari ini','Xem lộ trình hôm nay','ดูเส้นทางวันนี้'],
+lbl_family:['可以看到位置的家人','看會著位置的人','看得著位置个人','Who can see the location','Yang bisa melihat lokasi','Ai xem được vị trí','ผู้ที่ดูตำแหน่งได้'],
+daughter:['女兒・小美','查某囝・小美','妹仔・小美','Daughter · Mei','Anak perempuan · Mei','Con gái · Mỹ','ลูกสาว · เหม่ย'],
+son:['兒子・阿明','後生・阿明','倈仔・阿明','Son · Ming','Anak laki-laki · Ming','Con trai · Minh','ลูกชาย · หมิง'],
+carer:['看護・Siti','看護・Siti','看護・Siti','Caregiver · Siti','Perawat · Siti','Người chăm sóc · Siti','ผู้ดูแล · Siti'],
+tracking:['正在追蹤','當咧看','當在看','Following now','Sedang memantau','Đang theo dõi','กำลังติดตาม'],
+joined:['已加入','加入矣','加入了','Joined','Bergabung','Đã tham gia','เข้าร่วมแล้ว'],
+invite:['邀請家人（產生邀請碼）','邀厝裡的人（產生邀請碼）','邀請屋家人（產生邀請碼）','Invite family (get a code)','Undang keluarga (buat kode)','Mời người nhà (tạo mã)','เชิญครอบครัว (สร้างรหัส)'],
+lbl_notify:['家人會收到的通知','厝裡的人會收著的通知','屋家人會收著个通知','Alerts family receives','Notifikasi untuk keluarga','Thông báo gửi người nhà','การแจ้งเตือนถึงครอบครัว'],
+n_geo:['離開安全範圍','離開安全範圍','離開安全範圍','Leaves safe zone','Keluar zona aman','Ra khỏi vùng an toàn','ออกนอกเขตปลอดภัย'],
+n_geo_sub:['離家超過 500 公尺','離厝超過 500 公尺','離屋家超過 500 公尺','More than 500 m from home','Lebih dari 500 m dari rumah','Cách nhà hơn 500 m','ห่างบ้านเกิน 500 ม.'],
+n_fall:['跌倒或按下 SOS','跋倒抑是揤 SOS','跌倒抑係㧡 SOS','Fall or SOS','Jatuh atau SOS','Té ngã hoặc SOS','ล้มหรือกด SOS'],
+n_fall_sub:['立即通知','隨通知','馬上通知','Right away','Langsung','Ngay lập tức','ทันที'],
+n_batt:['拐杖電量低','柺仔欠電','柺棍電無夠','Low cane battery','Baterai tongkat lemah','Pin gậy yếu','แบตไม้เท้าต่ำ'],
+n_batt_sub:['低於 20% 時','賰無 20% 的時','無到 20% 个時節','Below 20%','Di bawah 20%','Dưới 20%','ต่ำกว่า 20%'],
+lbl_log:['今天的行程紀錄','今仔日的行程','今晡日个行程','Today’s activity','Aktivitas hari ini','Hoạt động hôm nay','กิจกรรมวันนี้'],
+log0:['拐杖開機，電量 100%','柺仔開機，電 100%','柺棍開機，電 100%','Cane turned on, battery 100%','Tongkat dinyalakan, baterai 100%','Bật gậy, pin 100%','เปิดไม้เท้า แบต 100%'],
+sos_all:['通知所有緊急聯絡人','通知所有緊急聯絡人','通知所有緊急聯絡人','Alerts all emergency contacts','Memberi tahu semua kontak darurat','Báo tất cả liên hệ khẩn cấp','แจ้งผู้ติดต่อฉุกเฉินทุกคน'],
+lbl_contacts:['緊急聯絡人','緊急聯絡人','緊急聯絡人','Emergency contacts','Kontak darurat','Liên hệ khẩn cấp','ผู้ติดต่อฉุกเฉิน'],
+add_title:['新增聯絡人','加聯絡人','加聯絡人','Add a contact','Tambah kontak','Thêm liên hệ','เพิ่มผู้ติดต่อ'],
+f_name:['稱呼','稱呼','稱呼','Name','Nama','Tên','ชื่อ'],
+f_phone:['電話','電話','電話','Phone','Telepon','Số điện thoại','เบอร์โทร'],
+ph_name:['例如：鄰居陳先生','親像：隔壁陳先生','像：隔壁鄰舍陳先生','e.g. Neighbor Mr. Chen','mis. Tetangga Pak Chen','vd: Hàng xóm ông Trần','เช่น เพื่อนบ้านคุณเฉิน'],
+ph_phone:['例如：0912-345-678','親像：0912-345-678','像：0912-345-678','e.g. 0912-345-678','mis. 0912-345-678','vd: 0912-345-678','เช่น 0912-345-678'],
+add_btn:['加入聯絡人','加入聯絡人','加入聯絡人','Add contact','Tambahkan','Thêm','เพิ่ม'],
+del:['刪除','刣掉','刪忒','Delete','Hapus','Xóa','ลบ'],
+call:['撥打','敲電話','打電話','Call','Telepon','Gọi','โทร'],
+no_contacts:['還沒有聯絡人，請在下方新增。','猶無聯絡人，請佇下跤加。','還無聯絡人，請在下背加。','No contacts yet. Add one below.','Belum ada kontak. Tambahkan di bawah.','Chưa có liên hệ. Thêm ở bên dưới.','ยังไม่มีผู้ติดต่อ เพิ่มด้านล่าง'],
+g_title:['怎麼開始使用','欲按怎開始用','仰般開始用','Getting started','Cara mulai','Cách bắt đầu','เริ่มต้นใช้งาน'],
+s1:['打開拐杖電源','共柺仔開機','柺棍開機','Turn on the cane','Nyalakan tongkat','Bật gậy','เปิดไม้เท้า'],
+s1d:['長按握把上的按鈕 3 秒，聽到「嗶」一聲。','共手把的鈕仔揤 3 秒，聽著「嗶」一聲。','手把个鈕仔㧡 3 秒，聽著「嗶」一聲。','Hold the handle button for 3 seconds until it beeps.','Tahan tombol di gagang 3 detik sampai berbunyi “bip”.','Giữ nút trên tay cầm 3 giây đến khi nghe “bíp”.','กดปุ่มที่ด้ามค้างไว้ 3 วินาทีจนได้ยินเสียง “บี๊บ”'],
+s2:['連接手機','佮手機仔連線','同手機連線','Connect your phone','Hubungkan ponsel','Kết nối điện thoại','เชื่อมต่อโทรศัพท์'],
+s2d:['在「首頁」按「連接拐杖」，選擇「安心杖 A1」。','佇「首頁」揤「連柺仔」，揀「安心杖 A1」。','在「首頁」㧡「連柺棍」，揀「安心杖 A1」。','On Home, tap “Connect cane” and choose “SafeCane A1”.','Di Beranda, tekan “Hubungkan tongkat”, pilih “SafeCane A1”.','Ở Trang chủ, bấm “Kết nối gậy”, chọn “SafeCane A1”.','ที่หน้าแรก แตะ “เชื่อมต่อไม้เท้า” แล้วเลือก “SafeCane A1”'],
+s3:['設定目的地','設定欲去的所在','設定愛去个地方','Set a destination','Atur tujuan','Đặt điểm đến','ตั้งจุดหมาย'],
+s3d:['由家人在 App 幫忙設定常去的地方，例如公園、市場。','請厝裡的人佇 App 設定定去的所在，親像公園、市仔。','請屋家人在 App 設定常透去个地方，像公園、市場。','Family can save usual places in the app, like the park or market.','Keluarga bisa menyimpan tempat rutin, misalnya taman atau pasar.','Người nhà lưu các nơi hay đi, như công viên, chợ.','ครอบครัวบันทึกสถานที่ประจำ เช่น สวน ตลาด'],
+s4:['聽聲音、看箭頭走','聽聲、看箭頭行','聽聲、看箭頭行','Follow the voice and arrows','Ikuti suara dan panah','Nghe giọng nói, nhìn mũi tên','ฟังเสียงและดูลูกศร'],
+s4d:['要轉彎時拐杖會說「請向左轉」，晚上地上會出現黃色箭頭。','欲斡角的時柺仔會講，暗時塗跤會出現黃色的箭頭。','愛轉彎个時節柺棍會講，暗晡頭地泥會出現黃色个箭頭。','Before each turn the cane speaks. At night a yellow arrow appears on the ground.','Sebelum belok tongkat berbicara. Malam hari muncul panah kuning di lantai.','Trước khi rẽ gậy sẽ nói. Ban đêm có mũi tên vàng trên mặt đất.','ก่อนเลี้ยวไม้เท้าจะพูด กลางคืนจะมีลูกศรสีเหลืองบนพื้น'],
+s5:['需要幫忙就按 SOS','需要人鬥相共就揤 SOS','需要人幫手就㧡 SOS','Press SOS if you need help','Tekan SOS jika butuh bantuan','Cần giúp thì bấm SOS','ต้องการความช่วยเหลือกด SOS'],
+s5d:['按 App 的紅色按鈕，或連按拐杖按鈕 3 下，家人會收到通知。','揤 App 的紅色鈕仔，抑是柺仔的鈕仔連揤 3 下，厝裡的人就會收著通知。','㧡 App 个紅色鈕仔，抑係柺棍个鈕仔連㧡 3 下，屋家人就會收著通知。','Tap the red button in the app, or press the cane button 3 times. Family is alerted.','Tekan tombol merah di aplikasi, atau tekan tombol tongkat 3 kali.','Bấm nút đỏ trong ứng dụng, hoặc bấm nút gậy 3 lần.','แตะปุ่มสีแดงในแอป หรือกดปุ่มไม้เท้า 3 ครั้ง'],
+b_title:['拐杖按鈕說明','柺仔鈕仔說明','柺棍鈕仔說明','Cane button','Tombol tongkat','Nút trên gậy','ปุ่มบนไม้เท้า'],
+b1:['按一下','揤一下','㧡一下','Press once','Tekan sekali','Bấm 1 lần','กด 1 ครั้ง'],
+b1v:['再說一次方向','閣講一擺方向','再講一擺方向','Repeat the direction','Ulangi arah','Nhắc lại hướng','พูดทิศทางอีกครั้ง'],
+b2:['長按 3 秒','揤 3 秒','㧡 3 秒','Hold 3 seconds','Tahan 3 detik','Giữ 3 giây','กดค้าง 3 วินาที'],
+b2v:['開機 / 關機','開機／關機','開機／關機','Power on / off','Nyala / mati','Bật / tắt','เปิด / ปิด'],
+b3:['連按 3 下','連揤 3 下','連㧡 3 下','Press 3 times','Tekan 3 kali','Bấm 3 lần','กด 3 ครั้ง'],
+b3v:['緊急求救 SOS','緊急討救兵 SOS','緊急求救 SOS','Emergency SOS','SOS darurat','SOS khẩn cấp','ขอความช่วยเหลือ SOS'],
+faq:['常見問題','定定問的問題','常透問个問題','Common questions','Pertanyaan umum','Câu hỏi thường gặp','คำถามที่พบบ่อย'],
+q1:['拐杖要多久充一次電？','柺仔偌久愛充一擺電？','柺棍幾久愛充一擺電？','How often does the cane need charging?','Berapa sering tongkat diisi daya?','Bao lâu sạc gậy một lần?','ต้องชาร์จไม้เท้าบ่อยแค่ไหน'],
+a1:['一般使用約 3 天充一次。電量低於 20% 時，拐杖會說「電量不足」，家人也會收到通知。','普通用差不多 3 工充一擺。賰無 20% 的時柺仔會講，厝裡的人嘛會收著通知。','普通用差毋多 3 日充一擺。無到 20% 个時節柺棍會講，屋家人也會收著通知。','About every 3 days. Below 20% the cane says so and family gets an alert.','Sekitar 3 hari sekali. Di bawah 20% tongkat memberi tahu dan keluarga mendapat notifikasi.','Khoảng 3 ngày một lần. Dưới 20% gậy sẽ báo và người nhà nhận thông báo.','ประมาณ 3 วันครั้ง ต่ำกว่า 20% ไม้เท้าจะเตือนและครอบครัวได้รับแจ้ง'],
+q2:['白天會投影箭頭嗎？','日時會照箭頭無？','日時頭會照箭頭無？','Are arrows projected in daytime?','Apakah panah muncul siang hari?','Ban ngày có chiếu mũi tên không?','กลางวันฉายลูกศรไหม'],
+a2:['設定為「自動」時只在天黑才投影，白天只用聲音提示，比較省電。','設「自動」就干焦暗時照，日時用聲音，較省電。','設「自動」就淨暗晡頭照，日時頭用聲音，較省電。','On Auto, arrows show only after dark. In daytime it uses voice only to save power.','Pada Otomatis, panah hanya saat gelap. Siang hari hanya suara agar hemat baterai.','Ở chế độ Tự động chỉ chiếu khi trời tối, ban ngày chỉ dùng giọng nói để tiết kiệm pin.','โหมดอัตโนมัติจะฉายเฉพาะตอนมืด กลางวันใช้เสียงเพื่อประหยัดแบต'],
+q3:['不小心跌倒按到怎麼辦？','無細膩觸動跋倒通知欲按怎？','無細義觸著跌倒通知仰般？','What if a fall alert is a mistake?','Bagaimana jika peringatan jatuh salah?','Nếu báo té ngã nhầm thì sao?','ถ้าแจ้งเตือนการล้มผิดพลาดต้องทำอย่างไร'],
+a3:['跌倒通知會先倒數 15 秒，按「我沒事」就會取消，不會打擾家人。','跋倒通知會先倒數 15 秒，揤「我無代誌」就取消矣。','跌倒通知會先倒數 15 秒，㧡「𠊎無事」就取消了。','The alert counts down 15 seconds first. Tap “I am OK” to cancel it.','Peringatan menghitung mundur 15 detik. Tekan “Saya baik-baik saja” untuk batal.','Thông báo đếm ngược 15 giây. Bấm “Tôi ổn” để hủy.','ระบบจะนับถอยหลัง 15 วินาที แตะ “ฉันไม่เป็นไร” เพื่อยกเลิก'],
+q4:['連不上拐杖怎麼辦？','連袂著柺仔欲按怎？','連毋著柺棍仰般？','The cane will not connect?','Tongkat tidak mau terhubung?','Không kết nối được gậy?','เชื่อมต่อไม้เท้าไม่ได้'],
+a4:['確認拐杖有開機、手機藍牙已打開，並讓拐杖靠近手機再試一次。','看柺仔有開機無、手機仔藍牙有開無，提較倚閣試一擺。','看柺棍有開機無、手機藍牙有開無，拿較近再試一擺。','Check the cane is on and Bluetooth is on, then hold the cane near the phone and try again.','Pastikan tongkat dan Bluetooth menyala, dekatkan tongkat ke ponsel, lalu coba lagi.','Kiểm tra gậy đã bật và Bluetooth đã mở, để gậy gần điện thoại rồi thử lại.','ตรวจว่าไม้เท้าและบลูทูธเปิดอยู่ วางไม้เท้าใกล้โทรศัพท์แล้วลองใหม่'],
+display:['顯示','顯示','顯示','Display','Tampilan','Hiển thị','การแสดงผล'],
+fs1:['標準字','標準字','標準字','Normal','Normal','Thường','ปกติ'],
+fs2:['大字','大字','大字','Large','Besar','Lớn','ใหญ่'],
+fs3:['特大字','特大字','特大字','Extra large','Sangat besar','Rất lớn','ใหญ่พิเศษ'],
+lang_pick:['畫面語言','畫面的話','畫面个話','Screen language','Bahasa layar','Ngôn ngữ màn hình','ภาษาหน้าจอ'],
+t_home:['首頁','頭頁','首頁','Home','Beranda','Trang chủ','หน้าแรก'],
+t_map:['位置','位置','位置','Location','Lokasi','Vị trí','ตำแหน่ง'],
+t_family:['家屬','厝裡的人','屋家人','Family','Keluarga','Người nhà','ครอบครัว'],
+t_sos:['緊急聯絡','緊急聯絡','緊急聯絡','Emergency','Darurat','Khẩn cấp','ฉุกเฉิน'],
+t_guide:['使用說明','使用說明','使用說明','Help','Bantuan','Hướng dẫn','วิธีใช้'],
+menu:['主選單','主選單','主選單','Main menu','Menu utama','Menu chính','เมนูหลัก'],
+searching:['正在尋找拐杖…','當咧揣柺仔…','當在尋柺棍…','Looking for the cane…','Mencari tongkat…','Đang tìm gậy…','กำลังค้นหาไม้เท้า…'],
+searching_sub:['請把拐杖打開，並放在手機旁邊','請共柺仔開機，囥佇手機仔邊仔','請將柺棍開機，放在手機旁脣','Turn the cane on and keep it near the phone','Nyalakan tongkat dan dekatkan ke ponsel','Bật gậy và để gần điện thoại','เปิดไม้เท้าและวางไว้ใกล้โทรศัพท์'],
+cancel:['取消','取消','取消','Cancel','Batal','Hủy','ยกเลิก'],
+found:['找到拐杖了','揣著柺仔矣','尋著柺棍了','Cane found','Tongkat ditemukan','Đã tìm thấy gậy','พบไม้เท้าแล้ว'],
+found_sub:['訊號強・按這裡連接','訊號強・揤遮連線','訊號強・㧡這連線','Strong signal · tap to connect','Sinyal kuat · tekan untuk hubungkan','Tín hiệu mạnh · bấm để kết nối','สัญญาณแรง · แตะเพื่อเชื่อมต่อ'],
+connecting:['連接中…','連線中…','連線中…','Connecting…','Menghubungkan…','Đang kết nối…','กำลังเชื่อมต่อ…'],
+toast_conn:['拐杖已連接','柺仔連著矣','柺棍連等了','Cane connected','Tongkat terhubung','Đã kết nối gậy','เชื่อมต่อไม้เท้าแล้ว'],
+toast_disc:['已中斷與拐杖的連接','佮柺仔斷線矣','同柺棍斷線了','Cane disconnected','Tongkat terputus','Đã ngắt kết nối gậy','ยกเลิกการเชื่อมต่อแล้ว'],
+need_conn:['請先連接拐杖','請先連柺仔','請先連柺棍','Connect the cane first','Hubungkan tongkat dulu','Hãy kết nối gậy trước','กรุณาเชื่อมต่อไม้เท้าก่อน'],
+sos_kind:['SOS 求救','SOS 討救兵','SOS 求救','SOS alert','Peringatan SOS','Cảnh báo SOS','แจ้งเหตุ SOS'],
+fall_kind:['跌倒通知','跋倒通知','跌倒通知','Fall alert','Peringatan jatuh','Cảnh báo té ngã','แจ้งเตือนการล้ม'],
+sent_title:['{k}已送出','{k}送出去矣','{k}送出去了','{k} sent','{k} terkirim','Đã gửi {k}','ส่ง{k}แล้ว'],
+sent_to:['已把您的位置傳給：','已經共你的位置傳予：','已經將你个位置傳分：','Your location was sent to:','Lokasi Anda dikirim ke:','Đã gửi vị trí của bạn cho:','ส่งตำแหน่งของคุณให้:'],
+none_yet:['（尚無聯絡人）','（猶無聯絡人）','（還無聯絡人）','(no contacts yet)','(belum ada kontak)','(chưa có liên hệ)','(ยังไม่มีผู้ติดต่อ)'],
+loc_is:['位置：{a}','位置：{a}','位置：{a}','Location: {a}','Lokasi: {a}','Vị trí: {a}','ตำแหน่ง: {a}'],
+not_real:['（展示用，沒有真的發送）','（展示用，無影寄出去）','（展示用，無真个寄出去）','(Demo only, nothing was sent)','(Hanya demo, tidak benar-benar dikirim)','(Chỉ mô phỏng, chưa gửi thật)','(สาธิตเท่านั้น ไม่ได้ส่งจริง)'],
+got_it:['我知道了','我知影矣','𠊎知了','OK','Mengerti','Đã hiểu','เข้าใจแล้ว'],
+about_sos:['即將求救','欲討救兵矣','就愛求救了','Calling for help','Akan minta tolong','Sắp cầu cứu','กำลังจะขอความช่วยเหลือ'],
+sec_notify:['秒後通知緊急聯絡人','秒了後通知緊急聯絡人','秒以後通知緊急聯絡人','seconds until contacts are alerted','detik lagi kontak darurat diberi tahu','giây nữa sẽ báo liên hệ khẩn cấp','วินาทีจะแจ้งผู้ติดต่อฉุกเฉิน'],
+send_now:['立即送出','隨送出','馬上送出','Send now','Kirim sekarang','Gửi ngay','ส่งเดี๋ยวนี้'],
+fall_title:['偵測到跌倒','探著跋倒','探著跌倒','Fall detected','Terdeteksi jatuh','Phát hiện té ngã','ตรวจพบการล้ม'],
+are_you_ok:['您還好嗎？','你有要緊無？','你有要緊無？','Are you OK?','Anda baik-baik saja?','Bạn có ổn không?','คุณเป็นอะไรไหม'],
+sec_auto:['秒後自動通知家人','秒了後自動通知厝裡的人','秒以後自動通知屋家人','seconds until family is alerted','detik lagi keluarga diberi tahu','giây nữa tự động báo người nhà','วินาทีจะแจ้งครอบครัวอัตโนมัติ'],
+im_ok:['我沒事','我無代誌','𠊎無事','I am OK','Saya baik-baik saja','Tôi ổn','ฉันไม่เป็นไร'],
+need_help:['我需要幫忙','我需要人鬥相共','𠊎需要人幫手','I need help','Saya butuh bantuan','Tôi cần giúp','ฉันต้องการความช่วยเหลือ'],
+cancelled:['已取消，不會通知家人','取消矣，袂通知厝裡的人','取消了，毋會通知屋家人','Cancelled. Family will not be alerted.','Dibatalkan. Keluarga tidak diberi tahu.','Đã hủy, không báo người nhà.','ยกเลิกแล้ว จะไม่แจ้งครอบครัว'],
+log_ok:['偵測到跌倒，長輩回報沒事','探著跋倒，序大人講無代誌','探著跌倒，老人家講無事','Fall detected, elder said they are OK','Jatuh terdeteksi, lansia bilang baik-baik saja','Phát hiện té ngã, người già báo ổn','ตรวจพบการล้ม ผู้สูงอายุแจ้งว่าไม่เป็นไร'],
+log_sent:['{k}：已通知家人','{k}：通知厝裡的人矣','{k}：通知屋家人了','{k}: family alerted','{k}: keluarga diberi tahu','{k}: đã báo người nhà','{k}: แจ้งครอบครัวแล้ว'],
+fall_off:['跌倒偵測已關閉','跋倒偵測關掉矣','跌倒偵測關忒了','Fall detection is off','Deteksi jatuh mati','Đã tắt phát hiện té ngã','ปิดการตรวจจับการล้มแล้ว'],
+invite_title:['家人邀請碼','邀請碼','邀請碼','Family invite code','Kode undangan keluarga','Mã mời người nhà','รหัสเชิญครอบครัว'],
+invite_sub:['請家人在他們的「安心杖」App 輸入這組號碼（10 分鐘內有效，模擬）','請厝裡的人佇「安心杖」App 拍這組號碼（10 分鐘內有效，模擬）','請屋家人在「安心杖」App 打這組號碼（10 分鐘內有效，模擬）','Ask family to enter this code in their SafeCane app (valid 10 min, demo)','Minta keluarga memasukkan kode ini di aplikasi SafeCane (berlaku 10 menit, simulasi)','Nhờ người nhà nhập mã này trong ứng dụng SafeCane (hiệu lực 10 phút, mô phỏng)','ให้ครอบครัวใส่รหัสนี้ในแอป SafeCane (ใช้ได้ 10 นาที จำลอง)'],
+done:['完成','好矣','好了','Done','Selesai','Xong','เสร็จ'],
+share_on:['家人可以看到位置','厝裡的人看會著位置','屋家人看得著位置','Family can see the location','Keluarga bisa melihat lokasi','Người nhà xem được vị trí','ครอบครัวเห็นตำแหน่งได้'],
+share_off:['已停止分享位置','停止分享位置矣','停止分享位置了','Location sharing stopped','Berbagi lokasi dihentikan','Đã dừng chia sẻ vị trí','หยุดแชร์ตำแหน่งแล้ว'],
+del_q:['刪除聯絡人？','欲刣掉這个聯絡人？','愛刪忒這個聯絡人？','Delete this contact?','Hapus kontak ini?','Xóa liên hệ này?','ลบผู้ติดต่อนี้?'],
+keep:['保留','留咧','留等','Keep','Simpan','Giữ lại','เก็บไว้'],
+deleted:['已刪除','刣掉矣','刪忒了','Deleted','Dihapus','Đã xóa','ลบแล้ว'],
+added:['已加入聯絡人','加入矣','加入了','Contact added','Kontak ditambahkan','Đã thêm liên hệ','เพิ่มผู้ติดต่อแล้ว'],
+call_to:['撥打給 {n}','敲電話予 {n}','打電話分 {n}','Calling {n}','Menelepon {n}','Đang gọi {n}','กำลังโทรหา {n}'],
+call_note:['展示用：正式 App 會直接撥出電話','展示用：正式的 App 會直接敲出去','展示用：正式个 App 會直接打出去','Demo: the real app will place the call','Demo: aplikasi asli akan langsung menelepon','Mô phỏng: ứng dụng thật sẽ gọi luôn','สาธิต: แอปจริงจะโทรออกทันที'],
+hangup:['掛斷','掛斷','掛斷','Hang up','Tutup','Cúp máy','วางสาย'],
+lang_title:['選擇畫面語言','揀畫面的話','揀畫面个話','Choose screen language','Pilih bahasa layar','Chọn ngôn ngữ màn hình','เลือกภาษาหน้าจอ'],
+no_rec:['這句{l}還沒錄音，先用華語念。到「使用說明」上傳錄音','這句{l}猶未錄音，先用華語念。去「使用說明」上傳錄音','這句{l}還無錄音，先用華語念。去「使用說明」上傳錄音','No {l} recording for this line yet, so Mandarin is used. Upload one under Help.','Belum ada rekaman {l} untuk kalimat ini, jadi memakai Mandarin. Unggah di Bantuan.','Câu này chưa có bản ghi {l}, tạm dùng tiếng Quan Thoại. Tải lên ở Hướng dẫn.','ประโยคนี้ยังไม่มีเสียง{l} จึงใช้ภาษาจีนกลางแทน อัปโหลดได้ที่วิธีใช้'],
+rec_title:['台語・客家話語音錄音','台語・客家話語音錄音','台語・客家話語音錄音','Taiwanese & Hakka voice recordings','Rekaman suara Taiwan & Hakka','Ghi âm tiếng Đài & tiếng Khách Gia','เสียงบันทึกภาษาไต้หวันและฮากกา'],
+rec_sub:['手機沒有內建台語、客家話語音，所以拐杖用真人錄音。用手機錄音 App 錄好每一句（幾秒就好），再上傳到這裡。','手機無內建台語、客家話的聲音，所以柺仔用真人錄音。用手機錄好逐句（幾秒就好），閣上傳來遮。','手機無內建台語、客家話个聲音，所以柺棍用真人錄音。用手機錄好每一句（幾秒就好），再上傳到這。','Phones have no built-in Taiwanese or Hakka voice, so the cane plays real recordings. Record each line with your phone (a few seconds) and upload it here.','Ponsel tidak punya suara Taiwan atau Hakka, jadi tongkat memutar rekaman asli. Rekam tiap kalimat (beberapa detik) lalu unggah di sini.','Điện thoại không có giọng tiếng Đài hay Khách Gia, nên gậy phát bản ghi âm thật. Ghi từng câu (vài giây) rồi tải lên đây.','โทรศัพท์ไม่มีเสียงภาษาไต้หวันหรือฮากกา ไม้เท้าจึงเล่นเสียงที่อัดจริง อัดแต่ละประโยค (ไม่กี่วินาที) แล้วอัปโหลดที่นี่'],
+rec_upload:['上傳錄音','上傳錄音','上傳錄音','Upload','Unggah','Tải lên','อัปโหลด'],
+rec_replace:['換一個','換一个','換一個','Replace','Ganti','Thay','เปลี่ยน'],
+rec_play:['播放','放出來聽','放出來聽','Play','Putar','Phát','เล่น'],
+rec_none:['還沒錄音','猶未錄音','還無錄音','Not recorded','Belum direkam','Chưa ghi âm','ยังไม่ได้อัด'],
+rec_have:['已有錄音','有錄音矣','有錄音了','Recorded','Sudah direkam','Đã ghi âm','อัดแล้ว'],
+rec_saved:['錄音已儲存','錄音存好矣','錄音存好了','Recording saved','Rekaman disimpan','Đã lưu bản ghi','บันทึกเสียงแล้ว'],
+rec_big:['檔案太大，請錄短一點（3 秒左右）','檔案傷大，請錄較短咧（3 秒左右）','檔案忒大，請錄較短兜（3 秒左右）','File is too large. Keep it to about 3 seconds.','File terlalu besar. Rekam sekitar 3 detik saja.','Tệp quá lớn. Hãy ghi khoảng 3 giây.','ไฟล์ใหญ่เกินไป อัดประมาณ 3 วินาที'],
+rec_fail:['儲存失敗，請再試一次','儲存失敗，請閣試一擺','儲存失敗，請再試一擺','Could not save. Please try again.','Gagal menyimpan. Coba lagi.','Không lưu được. Hãy thử lại.','บันทึกไม่สำเร็จ ลองอีกครั้ง'],
+rec_shared:['錄音會分享給所有打開這個原型的組員。','錄音會分享予所有拍開這个原型的組員。','錄音會分享分所有打開這個原型个組員。','Recordings are shared with everyone who opens this prototype.','Rekaman dibagikan ke semua yang membuka prototipe ini.','Bản ghi được chia sẻ với mọi người mở bản mẫu này.','เสียงที่อัดจะแชร์ให้ทุกคนที่เปิดต้นแบบนี้'],
+rec_local:['目前只存在這台裝置上。','這馬干焦存佇這台裝置。','這下淨存在這台裝置。','Saved on this device only.','Hanya tersimpan di perangkat ini.','Chỉ lưu trên thiết bị này.','บันทึกไว้ในอุปกรณ์นี้เท่านั้น'],
+rec_viewonly:['你只能聽，不能上傳。','你干焦會當聽，袂當上傳。','你淨做得聽，做毋得上傳。','You can listen but not upload.','Anda hanya bisa mendengar, tidak bisa mengunggah.','Bạn chỉ nghe được, không tải lên được.','คุณฟังได้แต่อัปโหลดไม่ได้']
+};
+/* what the cane says, in the cane's voice language */
+const V={
+left:['前面路口，請向左轉','頭前路口，請對倒手爿斡','前面路口，請向左手片轉','At the next corner, turn left','Di persimpangan depan, belok kiri','Đến ngã rẽ phía trước, hãy rẽ trái','ถึงทางแยกข้างหน้า เลี้ยวซ้าย'],
+right:['前面路口，請向右轉','頭前路口，請對正手爿斡','前面路口，請向右手片轉','At the next corner, turn right','Di persimpangan depan, belok kanan','Đến ngã rẽ phía trước, hãy rẽ phải','ถึงทางแยกข้างหน้า เลี้ยวขวา'],
+straight:['請繼續直走','請繼續直直行','請繼續直直行','Keep going straight','Terus lurus','Tiếp tục đi thẳng','เดินตรงไปเรื่อยๆ'],
+connected:['拐杖已連接','柺仔連著矣','柺棍連等了','Cane connected','Tongkat terhubung','Đã kết nối gậy','เชื่อมต่อไม้เท้าแล้ว'],
+fall:['偵測到跌倒，您還好嗎？','探著跋倒，你有要緊無？','探著跌倒，你有要緊無？','A fall was detected. Are you OK?','Terdeteksi jatuh. Anda baik-baik saja?','Phát hiện té ngã. Bạn có ổn không?','ตรวจพบการล้ม คุณเป็นอะไรไหม'],
+notified:['已通知家人，請在原地等候','已經通知厝裡的人，請佇遮等','已經通知屋家人，請在原位等','Family has been alerted. Please wait here.','Keluarga sudah diberi tahu. Tunggu di sini.','Đã báo người nhà. Hãy chờ tại chỗ.','แจ้งครอบครัวแล้ว กรุณารอตรงนี้']
+};
+/* browsers have no Taiwanese or Hakka TTS: those languages play recorded clips (shared via db), else fall back to Mandarin */
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('cane:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cane:'+k,JSON.stringify(v))}catch(e){}}};
+let L=store.get('lang7',0), CL=store.get('caneLang7',0);
+function t(k,vars){const r=T[k];let s=r?(r[L]??r[0]):k;if(vars)for(const x in vars)s=s.replace('{'+x+'}',vars[x]);return s}
+
+const S={connected:false,battery:76,proj:'auto',loc:0,mapMode:'now',speechKey:null,
+  contacts:store.get('contacts',[{name:'女兒・小美',phone:'0912-345-678'},{name:'兒子・阿明',phone:'0928-111-222'},{name:'119',phone:'119'}])};
+const log=[['07:30','log0'],['08:05','st1'],['08:40','st2'],['09:20','st3'],['15:10','st4'],['15:55','st5']];
+
+function applyLang(){
+  document.documentElement.lang=LANGS[L].html;
+  $$('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $$('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+  $$('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
+  $('#langName').textContent=['中文','台語','客家話','EN','ID','VI','TH'][L];
+  $('#caneLang').innerHTML=LANGS.map((l,i)=>`<option value="${i}" ${i==CL?'selected':''}>${l.name}${i!==L?'（'+l.sub+'）':''}</option>`).join('');
+  renderAll();renderRec();
+}
+function renderAll(){render();projHint();placeCane();renderLog();renderContacts();renderStops();mapMode(S.mapMode);
+  $('#speechText').textContent=S.speechKey?'「'+V[S.speechKey][CL]+'」':t('speech_idle');
+  if(!$('#floor').classList.contains('lit'))$('#floorCap').textContent=t('floor_cap');}
+
+/* ---------- tabs ---------- */
+const tabs=['home','map','family','sos','guide'];
+function show(tb){if(!tabs.includes(tb))tb='home';
+  tabs.forEach(x=>$('#v-'+x).hidden=x!==tb);
+  $$('.tabs button').forEach(b=>b.dataset.tab===tb?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#main').scrollTop=0;scrollTo(0,0);}
+function go(tb){show(tb);try{history.replaceState(null,'','#'+tb)}catch(e){}}
+$$('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$$('[data-goto]').forEach(b=>b.onclick=()=>{mapMode('day');go(b.dataset.goto)});
+
+/* ---------- helpers ---------- */
+let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+let cdT;
+function openSheet(html,cls=''){$('#sheet').className='sheet '+cls;$('#sheet').innerHTML=html;$('#overlay').hidden=false}
+function closeSheet(){$('#overlay').hidden=true;clearInterval(cdT)}
+$('#overlay').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='overlay')closeSheet()});
+function speak(key){S.speechKey=key;const text=V[key][CL];$('#speechText').textContent='「'+text+'」';
+  if(!$('#swVoice').checked)return;
+  let say=text;const lg=LANGS[CL];
+  try{speechSynthesis.cancel()}catch(e){}
+  if(curAudio){curAudio.pause();curAudio=null}
+  if(lg.rec){const clip=REC[lg.id+'_'+key];
+    if(clip){curAudio=new Audio(clip);curAudio.play().catch(()=>{});return}
+    say=V[key][0];toast(t('no_rec',{l:lg.name}))}
+  try{const u=new SpeechSynthesisUtterance(say);u.lang=lg.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+let curAudio=null;
+
+/* ---------- recorded voice clips (台語・客家話) ---------- */
+const REC={};let DB=null,recLang='tw';
+const recKeys=['left','right','straight','connected','fall','notified'];
+function renderRec(){
+  const box=$('#recList');if(!box)return;
+  $$('[data-reclang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reclang===recLang));
+  const li=LANGS.findIndex(l=>l.id===recLang);
+  box.innerHTML=recKeys.map(k=>{const has=!!REC[recLang+'_'+k];return `<div class="recrow"><div class="grow"><b>「${esc(V[k][li])}」</b><span class="pill ${has?'ok':'warn'}">${t(has?'rec_have':'rec_none')}</span></div><div class="recbtns">${has?`<button class="btn ghost" data-play="${k}">▶ ${t('rec_play')}</button>`:''}<label class="btn${has?' ghost':''} up"${CAN_UP?'':' hidden'}>${t(has?'rec_replace':'rec_upload')}<input type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.webm" data-up="${k}" hidden></label></div></div>`}).join('');
+  $('#recNote').textContent=DB?t(CAN_UP?'rec_shared':'rec_viewonly'):t('rec_local');}
+let CAN_UP=true;
+$$('[data-reclang]').forEach(b=>b.onclick=()=>{recLang=b.dataset.reclang;renderRec()});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-play]');if(!p)return;
+  if(curAudio)curAudio.pause();curAudio=new Audio(REC[recLang+'_'+p.dataset.play]);curAudio.play().catch(()=>{})});
+document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.dataset.up;if(!k)return;
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>180*1024){toast(t('rec_big'));return}
+  const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+  const id=recLang+'_'+k;
+  try{
+    if(DB)await DB.collection('voices').doc(id).set({audio:url,lang:recLang,line:k,at:Date.now()});
+    else{const loc=store.get('rec',{});loc[id]=url;store.set('rec',loc)}
+    REC[id]=url;renderRec();toast(t('rec_saved'));
+  }catch(err){toast(t('rec_fail'))}
+});
+Object.assign(REC,store.get('rec',{}));
+(async()=>{try{
+  const db=await window.claude?.use?.('db');if(!db)return;DB=db;
+  try{const u=await window.claude.use('user');if(u){const c=await u.can('data.write');if(c===false)CAN_UP=false}}catch(e){}
+  db.collection('voices').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(v&&typeof v.audio==='string'&&v.audio.startsWith('data:'))REC[d.id]=v.audio});renderRec()},()=>{});
+  renderRec();
+}catch(e){}})();
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+
+/* ---------- language picker ---------- */
+function langSheet(){openSheet(`<h2>${t('lang_title')}</h2><div class="langs">${LANGS.map((l,i)=>`<button data-lang="${i}" aria-pressed="${i==L}">${l.name}<small>${l.sub}</small></button>`).join('')}</div><button class="btn ghost wide" data-close>${t('cancel')}</button>`);
+  $$('[data-lang]').forEach(b=>b.onclick=()=>{L=+b.dataset.lang;CL=L;store.set('lang7',L);store.set('caneLang7',CL);closeSheet();applyLang()})}
+$('#langBtn').onclick=langSheet;$('#langBtn2').onclick=langSheet;
+$('#caneLang').onchange=e=>{CL=+e.target.value;store.set('caneLang7',CL);if(S.speechKey)speak(S.speechKey)};
+
+/* ---------- connection & battery ---------- */
+function render(){
+  const c=S.connected,b=Math.round(S.battery);
+  $('#connBox').classList.toggle('on',c);
+  $('#connState').textContent=t(c?'conn_on':'conn_off');
+  $('#connSub').textContent=t(c?'conn_sub_on':'conn_sub_off');
+  $('#pairBtn').textContent=t(c?'unpair':'pair');
+  $('#pairBtn').className=c?'btn ghost wide':'btn wide';
+  $('#topDot').classList.toggle('on',c);$('#topConn').textContent=t(c?'conn_on':'conn_off');
+  $('#battNum').textContent=c?b+'%':'--';
+  $('#topBatt').textContent='🔋 '+(c?b+'%':'--');
+  const f=$('#battFill');f.style.width=(c?b:0)+'%';f.className='batt-fill'+(b<20?' low':b<50?' mid':'');
+  $('#battHint').textContent=c?t('batt_on',{h:Math.max(1,Math.round(b*0.7))}):t('batt_off');
+  $('#lowBatt').hidden=!(c&&b<20);
+}
+$('#pairBtn').onclick=()=>{
+  if(S.connected){S.connected=false;render();toast(t('toast_disc'));return}
+  openSheet(`<h2>${t('searching')}</h2><div class="spinner"></div><p class="muted">${t('searching_sub')}</p><button class="btn ghost wide" data-close>${t('cancel')}</button>`);
+  setTimeout(()=>{if($('#overlay').hidden)return;
+    openSheet(`<h2>${t('found')}</h2><button class="found" id="pickCane"><div class="avatar">A1</div><div><b style="font-size:20px">${t('app')} A1</b><div class="muted">${t('found_sub')}</div></div></button><button class="btn ghost wide" data-close>${t('cancel')}</button>`);
+    $('#pickCane').onclick=()=>{openSheet(`<h2>${t('connecting')}</h2><div class="spinner"></div>`);
+      setTimeout(()=>{S.connected=true;render();closeSheet();toast(t('toast_conn'));speak('connected')},1200)};
+  },1800);
+};
+setInterval(()=>{if(S.connected){S.battery=Math.max(5,S.battery-0.4);render()}},6000);
+
+/* ---------- projection ---------- */
+const isNight=()=>$('#swNight').checked;
+const projActive=()=>S.proj==='on'||(S.proj==='auto'&&isNight());
+function projHint(){$('#projHint').textContent=S.proj==='auto'?t('proj_auto',{x:t(isNight()?'night':'day')}):t(S.proj==='on'?'proj_on_hint':'proj_off_hint')}
+$$('[data-proj]').forEach(b=>b.onclick=()=>{S.proj=b.dataset.proj;$$('[data-proj]').forEach(x=>x.setAttribute('aria-pressed',x===b));projHint()});
+$('#swNight').onchange=projHint;
+
+/* ---------- nav demo ---------- */
+const arrows={left:'M50 10 L10 45 L50 80 L50 58 L110 58 L110 32 L50 32 Z',right:'M70 10 L110 45 L70 80 L70 58 L10 58 L10 32 L70 32 Z',straight:'M60 4 L100 44 L74 44 L74 86 L46 86 L46 44 L20 44 Z'};
+let litT;
+$$('[data-turn]').forEach(b=>b.onclick=()=>{const d=b.dataset.turn;
+  if(!S.connected){toast(t('need_conn'));return}
+  speak(d);$('#arrowPath').setAttribute('d',arrows[d]);
+  const fl=$('#floor');
+  if(projActive()){fl.classList.add('lit');$('#floorCap').textContent=t('floor_dir',{d:t('dir_'+d)})}
+  else{fl.classList.remove('lit');$('#floorCap').textContent=t(S.proj==='off'?'proj_closed':'day_no_proj')}
+  clearTimeout(litT);litT=setTimeout(()=>{fl.classList.remove('lit');$('#floorCap').textContent=t('floor_cap')},4000);
+});
+
+/* ---------- SOS & fall ---------- */
+function sendAlert(kind){clearInterval(cdT);
+  const names=S.contacts.map(c=>esc(c.name)).join('、');
+  openSheet(`<h2>${t('sent_title',{k:t(kind)})}</h2><p style="font-size:19px">${t('sent_to')}<br><b>${names||t('none_yet')}</b></p><p class="muted">${t('loc_is',{a:esc($('#addr').textContent)})}<br>${t('not_real')}</p><button class="btn wide" data-close>${t('got_it')}</button>`);
+  addLog(['log_sent',kind]);speak('notified');}
+function countdown(n,done){cdT=setInterval(()=>{n--;const el=$('#cd');if(el)el.textContent=n;if(n<=0)done()},1000)}
+function sosFlow(){
+  openSheet(`<h2>${t('about_sos')}</h2><div class="big-count" id="cd">5</div><p>${t('sec_notify')}</p><button class="btn sun wide" id="sendNow">${t('send_now')}</button><button class="btn ghost wide" data-close style="color:#fff;border-color:#fff">${t('cancel')}</button>`,'alarm');
+  $('#sendNow').onclick=()=>sendAlert('sos_kind');countdown(5,()=>sendAlert('sos_kind'));}
+$('#sosBtn').onclick=sosFlow;$('#sosBtn2').onclick=sosFlow;
+$('#fallDemo').onclick=()=>{
+  if(!$('#swFall').checked){toast(t('fall_off'));return}
+  speak('fall');
+  openSheet(`<h2>${t('fall_title')}</h2><p style="font-size:20px">${t('are_you_ok')}</p><div class="big-count" id="cd">15</div><p>${t('sec_auto')}</p><button class="btn sun wide" id="okBtn">${t('im_ok')}</button><button class="btn ghost wide" id="helpBtn" style="color:#fff;border-color:#fff">${t('need_help')}</button>`,'alarm');
+  $('#okBtn').onclick=()=>{closeSheet();toast(t('cancelled'));addLog('log_ok')};
+  $('#helpBtn').onclick=()=>sendAlert('fall_kind');countdown(15,()=>sendAlert('fall_kind'));
+};
+
+/* ---------- map ---------- */
+const route=[[120,230],[120,200],[120,160],[160,160],[200,160],[200,130],[200,100],[240,90],[270,80]];
+function placeCane(){const i=S.loc,p=route[i],name=t('p'+i)+t('sim_tag');
+  $('#caneDot').setAttribute('transform',`translate(${p[0]} ${p[1]})`);
+  $('#trail').setAttribute('points',route.slice(0,i+1).map(q=>q.join(',')).join(' '));
+  $('#addr').textContent=name;$('#locTime').textContent=S.locTime||(S.locTime=now());
+  const d=Math.round(Math.hypot(p[0]-120,p[1]-230)*4.2);$('#homeDist').textContent=t('meters',{n:d});
+  const out=d>500;$('#famState').textContent=t(out?'out_zone':'in_zone');$('#famState').className='pill '+(out?'warn':'ok');
+  $('#famWhere').textContent=t('just_now',{p:t('p'+i)});}
+function step(){S.loc=Math.min(route.length-1,S.loc+1);S.locTime=now();placeCane()}
+$('#refreshLoc').onclick=()=>{step();toast(t('loc_updated'))};
+setInterval(()=>{if(S.connected&&S.loc<route.length-1)step()},15000);
+function mapMode(m){S.mapMode=m;
+  $$('[data-mapmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mapmode===m));
+  const day=m==='day';
+  $('#layerNow').style.display=day?'none':'';$('#layerDay').style.display=day?'':'none';
+  $('#nowInfo').style.display=day?'none':'flex';$('#dayInfo').style.display=day?'flex':'none';
+  $('#mapLabel').textContent=t(day?'lbl_day':'lbl_loc');}
+$$('[data-mapmode]').forEach(b=>b.onclick=()=>mapMode(b.dataset.mapmode));
+const stops=[['07:30','st1','#e08a00'],['08:40','st2','#e08a00'],['09:20','st3','#e08a00'],['15:10','st4','#2a7f9e'],['15:55','st5','#2a7f9e']];
+function renderStops(){$('#distV').textContent=t('km');$('#outV').textContent=t('dur');
+  $('#stops').innerHTML=stops.map(([tm,k,c],i)=>`<li><span class="n" style="background:${c}">${i+1}</span><time>${tm}</time><span>${t(k)}</span></li>`).join('')}
+
+/* ---------- family ---------- */
+function addLog(k){log.push([now(),k]);renderLog()}
+function renderLog(){$('#timeline').innerHTML=log.slice().reverse().map(([tm,k])=>`<li><time>${tm}</time><span>${Array.isArray(k)?t(k[0],{k:t(k[1])}):t(k)}</span></li>`).join('')}
+$('#inviteBtn').onclick=()=>{const code=String(Math.floor(100000+Math.random()*900000));
+  openSheet(`<h2>${t('invite_title')}</h2><div class="big-count" style="font-size:52px;letter-spacing:.12em;user-select:all">${code}</div><p class="muted">${t('invite_sub')}</p><button class="btn wide" data-close>${t('done')}</button>`)};
+$('#swShare').onchange=e=>toast(t(e.target.checked?'share_on':'share_off'));
+
+/* ---------- contacts ---------- */
+function renderContacts(){
+  $('#contactList').innerHTML=S.contacts.length?S.contacts.map((c,i)=>`<div class="contact"><div class="avatar">${esc(c.name.replace(/.*・/,'').slice(0,1))}</div><div class="grow"><b>${esc(c.name)}</b><div class="num">${esc(c.phone)}</div><button class="del" data-del="${i}">${t('del')}</button></div><button class="call" data-call="${i}">${t('call')}</button></div>`).join(''):`<p class="muted">${t('no_contacts')}</p>`;
+  store.set('contacts',S.contacts);}
+$('#contactList').addEventListener('click',e=>{
+  const d=e.target.dataset.del,c=e.target.dataset.call;
+  if(d!==undefined){const p=S.contacts[d];
+    openSheet(`<h2>${t('del_q')}</h2><p style="font-size:19px">${esc(p.name)}<br>${esc(p.phone)}</p><button class="btn bad wide" id="yesDel">${t('del')}</button><button class="btn ghost wide" data-close>${t('keep')}</button>`);
+    $('#yesDel').onclick=()=>{S.contacts.splice(d,1);renderContacts();closeSheet();toast(t('deleted'))}}
+  if(c!==undefined){const p=S.contacts[c];
+    openSheet(`<h2>${t('call_to',{n:esc(p.name)})}</h2><div class="big-count" style="font-size:36px">${esc(p.phone)}</div><p class="muted">${t('call_note')}</p><button class="btn bad wide" data-close>${t('hangup')}</button>`)}
+});
+$('#addForm').onsubmit=e=>{e.preventDefault();
+  S.contacts.push({name:$('#cName').value.trim(),phone:$('#cPhone').value.trim()});
+  $('#cName').value='';$('#cPhone').value='';renderContacts();toast(t('added'))};
+
+/* ---------- font size ---------- */
+function setFs(v){$('#main').style.zoom=v/18;$$('[data-fs]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fs==v));store.set('fs',v)}
+$$('[data-fs]').forEach(b=>b.onclick=()=>setFs(b.dataset.fs));
+
+/* ---------- init ---------- */
+setFs(store.get('fs',18));applyLang();show(location.hash.slice(1));
+</script>
+
+</body>
+</html>
