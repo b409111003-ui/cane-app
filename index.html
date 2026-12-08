@@ -196,6 +196,16 @@ details p{margin-top:8px;color:var(--muted)}
 .ring{font-size:64px;text-align:center;animation:ring .5s ease-in-out infinite alternate}
 @keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){.ring{animation:none}}
+.sheet.hist{text-align:left;max-height:88vh;overflow:auto}.sheet.hist>*{flex-shrink:0}
+.hchart{width:100%;height:auto;aspect-ratio:320/170;display:block;flex:none}
+.hlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hlist li{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hlist li b.low{color:var(--bad)}
+.place{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.place .grow{flex:1;min-width:0;font-size:19px;font-weight:700}
+.place .btn{min-height:44px;padding:6px 14px;font-size:16px}
+.dest{display:flex;align-items:center;gap:10px;background:var(--warn-bg);color:var(--fg);border-radius:12px;padding:10px 12px;font-weight:700}
+.dest .grow{flex:1}
 .stats div{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
 .stats b{display:block;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;color:var(--muted)}
@@ -263,6 +273,7 @@ details p{margin-top:8px;color:var(--muted)}
         </div>
         <p class="muted" id="hSub"></p>
         <p class="muted" data-t="h_range"></p>
+        <button class="btn wide" data-hist>📈 <span data-t="hist_btn"></span></button>
         <button class="btn ghost wide" id="hDemo" data-t="h_demo"></button>
       </div>
 
@@ -298,6 +309,7 @@ details p{margin-top:8px;color:var(--muted)}
       <div class="card">
         <div class="row between"><span class="label" data-t="lbl_demo"></span><span class="pill warn" data-t="sim"></span></div>
         <div class="toggle-row"><div><b data-t="is_night"></b><span class="muted" data-t="is_night_sub"></span></div><input type="checkbox" class="sw" id="swNight" checked data-ta="is_night"></div>
+        <div class="dest" id="destBox"><span>🧭</span><span class="grow" id="destTxt"></span><button class="btn ghost" id="endNav" style="min-height:40px;padding:4px 12px;font-size:15px" data-t="stop_nav"></button></div>
         <div class="floor" id="floor">
           <div class="beam"></div>
           <svg class="arrow" viewBox="0 0 120 90" aria-hidden="true"><path id="arrowPath" d="M50 10 L10 45 L50 80 L50 58 L110 58 L110 32 L50 32 Z" fill="#ffd650"/></svg>
@@ -378,6 +390,16 @@ details p{margin-top:8px;color:var(--muted)}
           <ol class="stops" id="stops"></ol>
         </div>
       </div>
+
+      <div class="card" id="placesCard">
+        <span class="label" data-t="lbl_places"></span>
+        <p class="muted" data-t="places_sub"></p>
+        <div id="placeList"></div>
+        <form id="placeForm" style="display:flex;gap:8px">
+          <div class="field" style="flex:1"><input id="pName" data-tp="place_add_ph" data-ta="place_add_ph" required maxlength="20"></div>
+          <button class="btn" data-t="add_place"></button>
+        </form>
+      </div>
     </section>
 
     <!-- 家屬 -->
@@ -396,6 +418,7 @@ details p{margin-top:8px;color:var(--muted)}
           <div><span class="hk">❤️ <span data-t="hr"></span></span><span class="hv"><span id="fhrV">--</span><small data-t="bpm"></small></span></div>
           <div><span class="hk">🩸 <span data-t="spo2"></span></span><span class="hv"><span id="fspV">--</span><small>%</small></span></div>
         </div>
+        <button class="btn ghost wide" data-hist>📈 <span data-t="hist_btn"></span></button>
         <button class="btn ghost wide" data-goto="map" data-t="see_trail"></button>
       </div>
 
@@ -589,6 +612,33 @@ q5:['找不到拐杖怎麼辦？','揣無柺仔欲按怎？','尋毋著柺棍仰
 a5:['在首頁按「尋找拐杖」，拐杖會嗶嗶叫、燈也會閃，跟著聲音就找得到。','佇首頁揤「揣柺仔」，柺仔會嗶嗶叫、燈嘛會爍，綴聲去就揣會著。','在首頁㧡「尋柺棍」，柺棍會嗶嗶叫、燈乜會閃，跈聲去就尋得著。','On Home, tap “Find my cane”. The cane beeps and its light flashes, so follow the sound.','Di Beranda, tekan “Cari tongkat”. Tongkat berbunyi dan lampunya berkedip.','Ở Trang chủ, bấm “Tìm gậy”. Gậy sẽ kêu bíp và đèn nhấp nháy.','ที่หน้าแรก แตะ “ค้นหาไม้เท้า” ไม้เท้าจะส่งเสียงบี๊บและไฟกะพริบ'],
 q6:['心律和血氧怎麼量？','心跳佮血氧按怎量？','心跳同血氧仰般量？','How are heart rate and oxygen measured?','Bagaimana detak jantung dan oksigen diukur?','Đo nhịp tim và oxy thế nào?','วัดหัวใจและออกซิเจนอย่างไร'],
 a6:['握住拐杖握把幾秒就會自動量測，數據會出現在首頁，家人在「家屬」頁也看得到。數值異常時會通知家人。','手握柺仔握把幾秒就會自動量，數字會出現佇首頁，厝裡的人佇「家屬」頁嘛看會著。數字無正常會通知厝裡的人。','手揢柺棍握把幾秒就會自動量，數字會出現在首頁，屋家人在「家屬」頁乜看得著。數字毋正常會通知屋家人。','Hold the cane handle for a few seconds and it measures automatically. Readings show on Home and on the Family tab. Family is alerted if a reading is unusual.','Pegang pegangan tongkat beberapa detik, pengukuran otomatis. Hasil tampil di Beranda dan tab Keluarga. Keluarga diberi tahu jika tidak normal.','Cầm tay cầm vài giây là tự đo. Kết quả hiện ở Trang chủ và mục Gia đình. Bất thường sẽ báo người nhà.','จับด้ามไม้เท้าสักครู่ก็วัดอัตโนมัติ ผลแสดงที่หน้าแรกและแท็บครอบครัว ถ้าผิดปกติจะแจ้งครอบครัว'],
+hist_btn:['心律與血氧紀錄','心跳佮血氧紀錄','心跳同血氧紀錄','Heart rate & oxygen history','Riwayat detak jantung & oksigen','Lịch sử nhịp tim và oxy','ประวัติหัวใจและออกซิเจน'],
+hist_7d:['最近 7 天血氧（每日平均與最低）','最近 7 工血氧（逐工平均佮上低）','最近 7 日血氧（每日平均同最低）','Blood oxygen, last 7 days (daily average and lowest)','Oksigen darah 7 hari (rata-rata dan terendah)','Oxy máu 7 ngày qua (trung bình và thấp nhất)','ออกซิเจน 7 วันล่าสุด (เฉลี่ยและต่ำสุด)'],
+hist_7d_hr:['最近 7 天心律（每日平均與最高）','最近 7 工心跳（逐工平均佮上懸）','最近 7 日心跳（每日平均同最高）','Heart rate, last 7 days (daily average and highest)','Detak jantung 7 hari (rata-rata dan tertinggi)','Nhịp tim 7 ngày qua (trung bình và cao nhất)','หัวใจ 7 วันล่าสุด (เฉลี่ยและสูงสุด)'],
+hist_max:['最高','上懸','最高','Highest','Tertinggi','Cao nhất','สูงสุด'],
+hist_line_hr:['正常範圍 60–100','正常 60–100','正常 60–100','Normal 60–100','Normal 60–100','Bình thường 60–100','ปกติ 60–100'],
+hist_avg:['平均','平均','平均','Average','Rata-rata','Trung bình','เฉลี่ย'],
+hist_min:['最低','上低','最低','Lowest','Terendah','Thấp nhất','ต่ำสุด'],
+hist_line:['95% 正常線','95% 正常線','95% 正常線','95% normal line','Garis normal 95%','Mốc 95%','เส้นปกติ 95%'],
+hist_today:['今天的量測','今仔日量的','今晡日量个','Today’s readings','Pengukuran hari ini','Các lần đo hôm nay','ผลวัดวันนี้'],
+hist_note:['超出正常範圍會標成紅色；如果常常這樣，請帶長輩去看醫生。','超過正常範圍會標紅色；若定定按呢，請𤆬序大人去看醫生。','超過正常範圍會標紅色；若常透恁樣，請帶老人家去看醫生。','Out-of-range readings are shown in red. If this happens often, see a doctor.','Angka di luar batas normal ditandai merah. Jika sering terjadi, periksakan ke dokter.','Chỉ số ngoài ngưỡng hiển thị màu đỏ. Nếu thường xảy ra, hãy đi khám.','ค่าที่เกินเกณฑ์แสดงเป็นสีแดง ถ้าเกิดบ่อยควรพบแพทย์'],
+lbl_places:['常去的地方（家人設定）','定去的所在（厝裡的人設定）','常透去个地方（屋家人設定）','Favorite places (set by family)','Tempat favorit (diatur keluarga)','Nơi hay đến (người nhà cài)','สถานที่ประจำ (ครอบครัวตั้ง)'],
+places_sub:['選一個當目的地，拐杖就會在路口提示轉彎。','揀一个做目的地，柺仔就會佇路口提醒斡彎。','揀一隻做目的地，柺棍就會在路口提醒轉彎。','Pick one as the destination and the cane prompts each turn.','Pilih satu sebagai tujuan, tongkat memberi petunjuk di setiap belokan.','Chọn một nơi làm điểm đến, gậy sẽ nhắc mỗi lần rẽ.','เลือกหนึ่งแห่งเป็นจุดหมาย ไม้เท้าจะบอกทุกทางเลี้ยว'],
+go_here:['設為目的地','做目的地','做目的地','Go here','Ke sini','Đi đến đây','ไปที่นี่'],
+dest_on:['導航中','導航中','導航中','Navigating','Navigasi','Đang dẫn đường','กำลังนำทาง'],
+stop_nav:['結束','煞','停','End','Selesai','Dừng','จบ'],
+place_add_ph:['新增地點，例如：診所','加所在，親像：診所','加地方，像：診所','Add a place, e.g. clinic','Tambah tempat, mis. klinik','Thêm nơi, vd. phòng khám','เพิ่มสถานที่ เช่น คลินิก'],
+add_place:['新增','加','加','Add','Tambah','Thêm','เพิ่ม'],
+nav_to:['開始導航到「{p}」，拐杖會在路口提示轉彎','開始導航去「{p}」，柺仔會佇路口提醒','開始導航去「{p}」，柺棍會在路口提醒','Navigating to “{p}”. The cane will prompt each turn.','Navigasi ke “{p}”. Tongkat memberi petunjuk di belokan.','Đang dẫn đường đến “{p}”. Gậy sẽ nhắc khi rẽ.','กำลังนำทางไป “{p}” ไม้เท้าจะบอกทุกทางเลี้ยว'],
+dest_txt:['目的地：{p}','目的地：{p}','目的地：{p}','Destination: {p}','Tujuan: {p}','Điểm đến: {p}','จุดหมาย: {p}'],
+dest_none:['還沒設定目的地（到「位置」頁選常去的地方）','猶未設目的地（去「位置」頁揀）','還吂設目的地（去「位置」頁揀）','No destination yet (pick one on the Location tab)','Belum ada tujuan (pilih di tab Lokasi)','Chưa có điểm đến (chọn ở mục Vị trí)','ยังไม่มีจุดหมาย (เลือกที่แท็บตำแหน่ง)'],
+nav_end:['已結束導航','導航煞矣','導航停了','Navigation ended','Navigasi selesai','Đã dừng dẫn đường','จบการนำทางแล้ว'],
+place_del:['刪除','刪掉','刪忒','Delete','Hapus','Xóa','ลบ'],
+place_added:['已新增地點','加好矣','加好了','Place added','Tempat ditambahkan','Đã thêm nơi','เพิ่มสถานที่แล้ว'],
+pl_park:['大安森林公園','大安森林公園','大安森林公園','Daan Forest Park','Taman Hutan Daan','Công viên rừng Đại An','สวนป่าต้าอัน'],
+pl_market:['傳統市場','菜市仔','菜市場','Market','Pasar','Chợ','ตลาด'],
+pl_clinic:['巷口診所','巷仔口的診所','巷口个診所','Corner clinic','Klinik dekat rumah','Phòng khám đầu hẻm','คลินิกปากซอย'],
+s3d:['在「位置」頁最下面的「常去的地方」，由家人幫忙設定公園、市場等地點，按「設為目的地」就開始導航。','佇「位置」頁上下跤的「定去的所在」，請厝裡的人設定公園、市仔，揤「做目的地」就開始導航。','在「位置」頁最下背个「常透去个地方」，請屋家人設定公園、菜市場，㧡「做目的地」就開始導航。','On the Location tab, under “Favorite places”, family adds places like the park or market. Tap “Go here” to start navigation.','Di tab Lokasi, bagian “Tempat favorit”, keluarga menambah tempat seperti taman atau pasar. Tekan “Ke sini” untuk mulai navigasi.','Ở mục Vị trí, phần “Nơi hay đến”, người nhà thêm công viên, chợ… Bấm “Đi đến đây” để bắt đầu dẫn đường.','ที่แท็บตำแหน่ง ส่วน “สถานที่ประจำ” ครอบครัวเพิ่มสวนหรือตลาดได้ แตะ “ไปที่นี่” เพื่อเริ่มนำทาง'],
 trail_tab:['今天足跡','今仔日行過的所在','今晡日行過个地方','Today’s path','Jejak hari ini','Lộ trình hôm nay','เส้นทางวันนี้'],
 lbl_loc:['拐杖現在位置','柺仔這馬佇佗','柺棍這下在哪','Where the cane is now','Lokasi tongkat sekarang','Vị trí gậy hiện tại','ตำแหน่งไม้เท้าตอนนี้'],
 lbl_day:['今天走過的地方','今仔日行過的所在','今晡日行過个地方','Everywhere the cane went today','Tempat yang dikunjungi hari ini','Những nơi đã đi hôm nay','ที่ที่ไปมาวันนี้'],
@@ -665,17 +715,16 @@ s1d:['長按握把上的按鈕 3 秒，聽到「嗶」一聲。','共手把的�
 s2:['連接手機','佮手機仔連線','同手機連線','Connect your phone','Hubungkan ponsel','Kết nối điện thoại','เชื่อมต่อโทรศัพท์'],
 s2d:['在「首頁」按「連接拐杖」，選擇「安心杖 A1」。','佇「首頁」揤「連柺仔」，揀「安心杖 A1」。','在「首頁」㧡「連柺棍」，揀「安心杖 A1」。','On Home, tap “Connect cane” and choose “SafeCane A1”.','Di Beranda, tekan “Hubungkan tongkat”, pilih “SafeCane A1”.','Ở Trang chủ, bấm “Kết nối gậy”, chọn “SafeCane A1”.','ที่หน้าแรก แตะ “เชื่อมต่อไม้เท้า” แล้วเลือก “SafeCane A1”'],
 s3:['設定目的地','設定欲去的所在','設定愛去个地方','Set a destination','Atur tujuan','Đặt điểm đến','ตั้งจุดหมาย'],
-s3d:['由家人在 App 幫忙設定常去的地方，例如公園、市場。','請厝裡的人佇 App 設定定去的所在，親像公園、市仔。','請屋家人在 App 設定常透去个地方，像公園、市場。','Family can save usual places in the app, like the park or market.','Keluarga bisa menyimpan tempat rutin, misalnya taman atau pasar.','Người nhà lưu các nơi hay đi, như công viên, chợ.','ครอบครัวบันทึกสถานที่ประจำ เช่น สวน ตลาด'],
 s4:['聽聲音、看箭頭走','聽聲、看箭頭行','聽聲、看箭頭行','Follow the voice and arrows','Ikuti suara dan panah','Nghe giọng nói, nhìn mũi tên','ฟังเสียงและดูลูกศร'],
 s4d:['要轉彎時拐杖會說「請向左轉」，晚上地上會出現黃色箭頭。','欲斡角的時柺仔會講，暗時塗跤會出現黃色的箭頭。','愛轉彎个時節柺棍會講，暗晡頭地泥會出現黃色个箭頭。','Before each turn the cane speaks. At night a yellow arrow appears on the ground.','Sebelum belok tongkat berbicara. Malam hari muncul panah kuning di lantai.','Trước khi rẽ gậy sẽ nói. Ban đêm có mũi tên vàng trên mặt đất.','ก่อนเลี้ยวไม้เท้าจะพูด กลางคืนจะมีลูกศรสีเหลืองบนพื้น'],
 s5:['需要幫忙就按 SOS','需要人鬥相共就揤 SOS','需要人幫手就㧡 SOS','Press SOS if you need help','Tekan SOS jika butuh bantuan','Cần giúp thì bấm SOS','ต้องการความช่วยเหลือกด SOS'],
-s5d:['按 App 的紅色按鈕，或連按拐杖按鈕 3 下，家人會收到通知。','揤 App 的紅色鈕仔，抑是柺仔的鈕仔連揤 3 下，厝裡的人就會收著通知。','㧡 App 个紅色鈕仔，抑係柺棍个鈕仔連㧡 3 下，屋家人就會收著通知。','Tap the red button in the app, or press the cane button 3 times. Family is alerted.','Tekan tombol merah di aplikasi, atau tekan tombol tongkat 3 kali.','Bấm nút đỏ trong ứng dụng, hoặc bấm nút gậy 3 lần.','แตะปุ่มสีแดงในแอป หรือกดปุ่มไม้เท้า 3 ครั้ง'],
+s5d:['按 App 的紅色按鈕，或長按拐杖按鈕 3 秒，家人會收到通知。','揤 App 的紅色鈕仔，抑是共柺仔的鈕仔揤牢 3 秒，厝裡的人就會收著通知。','㧡 App 个紅色鈕仔，抑係㧡等柺棍个鈕仔 3 秒，屋家人就會收著通知。','Tap the red button in the app, or press and hold the cane button for 3 seconds. Family is alerted.','Tekan tombol merah di aplikasi, atau tekan dan tahan tombol tongkat 3 detik. Keluarga diberi tahu.','Bấm nút đỏ trong ứng dụng, hoặc nhấn giữ nút gậy 3 giây. Người nhà sẽ được báo.','แตะปุ่มสีแดงในแอป หรือกดปุ่มไม้เท้าค้างไว้ 3 วินาที ครอบครัวจะได้รับแจ้ง'],
 b_title:['拐杖按鈕說明','柺仔鈕仔說明','柺棍鈕仔說明','Cane button','Tombol tongkat','Nút trên gậy','ปุ่มบนไม้เท้า'],
 b1:['按一下','揤一下','㧡一下','Press once','Tekan sekali','Bấm 1 lần','กด 1 ครั้ง'],
 b1v:['再說一次方向','閣講一擺方向','再講一擺方向','Repeat the direction','Ulangi arah','Nhắc lại hướng','พูดทิศทางอีกครั้ง'],
 b2:['長按 3 秒','揤 3 秒','㧡 3 秒','Hold 3 seconds','Tahan 3 detik','Giữ 3 giây','กดค้าง 3 วินาที'],
 b2v:['開機 / 關機','開機／關機','開機／關機','Power on / off','Nyala / mati','Bật / tắt','เปิด / ปิด'],
-b3:['連按 3 下','連揤 3 下','連㧡 3 下','Press 3 times','Tekan 3 kali','Bấm 3 lần','กด 3 ครั้ง'],
+b3:['長按 3 秒','揤牢 3 秒','㧡等 3 秒','Hold 3 seconds','Tahan 3 detik','Giữ 3 giây','กดค้าง 3 วินาที'],
 b3v:['緊急求救 SOS','緊急討救兵 SOS','緊急求救 SOS','Emergency SOS','SOS darurat','SOS khẩn cấp','ขอความช่วยเหลือ SOS'],
 faq:['常見問題','定定問的問題','常透問个問題','Common questions','Pertanyaan umum','Câu hỏi thường gặp','คำถามที่พบบ่อย'],
 q1:['拐杖要多久充一次電？','柺仔偌久愛充一擺電？','柺棍幾久愛充一擺電？','How often does the cane need charging?','Berapa sering tongkat diisi daya?','Bao lâu sạc gậy một lần?','ต้องชาร์จไม้เท้าบ่อยแค่ไหน'],
@@ -783,7 +832,7 @@ function applyLang(){
   $('#caneLang').innerHTML=LANGS.map((l,i)=>`<option value="${i}" ${i==CL?'selected':''}>${l.name}${i!==L?'（'+l.sub+'）':''}</option>`).join('');
   renderAll();renderRec();
 }
-function renderAll(){render();projHint();renderHealth();lightHint();placeCane();renderLog();renderContacts();renderStops();mapMode(S.mapMode);
+function renderAll(){render();projHint();renderHealth();lightHint();renderPlaces();placeCane();renderLog();renderContacts();renderStops();mapMode(S.mapMode);
   $('#speechText').textContent=S.speechKey?'「'+V[S.speechKey][CL]+'」':t('speech_idle');
   }
 
@@ -900,7 +949,7 @@ function renderHealth(){const c=S.connected,has=c&&H.hr!=null;
   $('#hSub').textContent=has?t('h_sub',{t:H.at}):t('h_off');}
 function measure(){if(!S.connected)return;
   if(H.bad){H.hr=118;H.sp=91}else{H.hr=68+Math.round(Math.random()*12);H.sp=96+Math.round(Math.random()*3)}
-  H.at=now();renderHealth();}
+  H.at=now();pushHist();renderHealth();}
 setInterval(measure,5000);
 $('#hDemo').onclick=()=>{if(!S.connected){toast(t('need_conn'));return}
   H.bad=true;measure();const on=$('#nHealth').checked;toast(t(on?'h_alert':'h_alert_off'));if(on)addLog('h_alert');
@@ -924,6 +973,51 @@ function stopFind(){clearInterval(beepT);beepT=null}
 $('#findBtn').onclick=()=>{if(!S.connected){toast(t('need_conn'));return}
   openSheet(`<h2>${t('find_title')}</h2><div class="ring" aria-hidden="true">🔔</div><p style="font-size:19px">${t('find_sub')}</p><p class="muted">${t('find_sim')}</p><button class="btn wide" data-close id="findStop">${t('find_stop')}</button>`);
   beep();beepT=setInterval(beep,1000);addLog('log_find');};
+
+/* ---------- blood oxygen history (simulated) ---------- */
+const HIST=[['07:30',72,97],['08:40',85,96],['09:20',76,97],['15:10',88,95],['15:55',74,97]];
+const WEEK=[[97,95],[96,94],[97,95],[98,96],[96,93],[97,95]];
+function pushHist(){const tm=now();const last=HIST[HIST.length-1];
+  if(last&&last[0]===tm){last[1]=H.hr;last[2]=H.sp}else HIST.push([tm,H.hr,H.sp]);}
+const WEEKHR=[[74,92],[76,95],[73,90],[75,98],[78,104],[74,93]];
+let histKind='sp';
+function histSheet(){const sp=histKind==='sp';
+  const d=new Date(),days=[];for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);days.push((x.getMonth()+1)+'/'+x.getDate())}
+  const vals=HIST.map(h=>sp?h[2]:h[1]),avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  const wk=(sp?WEEK:WEEKHR).concat([[avg,sp?Math.min(...vals):Math.max(...vals)]]);
+  const lo=sp?88:50,hi=sp?100:130,bad=v=>sp?v<95:(v>100||v<60);
+  const W=320,Hh=170,x0=34,y=v=>Math.round(150-(Math.min(hi,Math.max(lo,v))-lo)*(130/(hi-lo))),bw=(W-x0-6)/7;
+  let g=(sp?[95]:[60,100]).map(v=>`<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#c0392b" stroke-dasharray="4 4"/>`).join('');
+  (sp?[90,95,100]:[60,80,100,120]).forEach(v=>g+=`<text x="${x0-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".7">${v}</text>`);
+  wk.forEach(([a,m],i)=>{const cx=x0+bw*i+bw/2;
+    g+=`<rect x="${cx-bw*0.3}" y="${y(a)}" width="${bw*0.6}" height="${150-y(a)}" rx="4" fill="${bad(a)?'#c0392b':'#0F4C5C'}" opacity=".85"/>`;
+    g+=`<circle cx="${cx}" cy="${y(m)}" r="4.5" fill="${bad(m)?'#c0392b':'#F4B400'}" stroke="#fff" stroke-width="1.5"/>`;
+    g+=`<text x="${cx}" y="166" font-size="11" text-anchor="middle" fill="currentColor" opacity=".8">${days[i]}</text>`;
+    g+=`<text x="${cx}" y="${Math.min(y(a),y(m))-7}" font-size="11" text-anchor="middle" fill="currentColor" font-weight="700">${a}</text>`});
+  const list=HIST.slice().reverse().slice(0,8).map(([tm,hr,s])=>`<li><time>${tm}</time><b class="${(hr>100||hr<60)?'low':''}">❤️ ${hr} ${t('bpm')}</b><b class="${s<95?'low':''}">🩸 ${s}%</b></li>`).join('');
+  openSheet(`<h2>${t('hist_btn')}</h2>
+    <div class="seg two" role="group"><button data-hk="hr" aria-pressed="${!sp}">❤️ ${t('hr')}</button><button data-hk="sp" aria-pressed="${sp}">🩸 ${t('spo2')}</button></div>
+    <b>${t(sp?'hist_7d':'hist_7d_hr')}</b>
+    <svg class="hchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${t(sp?'hist_7d':'hist_7d_hr')}">${g}</svg>
+    <div class="muted" style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px"><span>▮ ${t('hist_avg')}</span><span style="color:#b07d00">● ${t(sp?'hist_min':'hist_max')}</span><span style="color:#c0392b">- - ${t(sp?'hist_line':'hist_line_hr')}</span></div>
+    <b>${t('hist_today')}</b><ul class="hlist">${list}</ul>
+    <p class="muted">${t('hist_note')}</p><button class="btn wide" data-close>${t('done')}</button>`,'hist');
+  $$('[data-hk]').forEach(b=>b.onclick=()=>{histKind=b.dataset.hk;histSheet()});}
+document.addEventListener('click',e=>{if(e.target.closest('[data-hist]'))histSheet()});
+
+/* ---------- favorite places / destination ---------- */
+S.places=store.get('places',[{k:'pl_park'},{k:'pl_market'},{k:'pl_clinic'}]);S.dest=null;
+const pName=pl=>pl.k?t(pl.k):pl.name;
+function renderPlaces(){
+  $('#placeList').innerHTML=S.places.map((pl,i)=>`<div class="place"><span>📍</span><span class="grow">${esc(pName(pl))}</span>${S.dest===i?`<span class="pill ok">${t('dest_on')}</span>`:`<button class="btn" data-go="${i}">${t('go_here')}</button>`}${pl.k?'':`<button class="del" data-pdel="${i}">${t('place_del')}</button>`}</div>`).join('');
+  const has=S.dest!=null&&S.places[S.dest];
+  $('#destTxt').textContent=has?t('dest_txt',{p:pName(S.places[S.dest])}):t('dest_none');$('#endNav').hidden=!has;
+  store.set('places',S.places);}
+$('#placeList').addEventListener('click',e=>{const g=e.target.dataset.go,d=e.target.dataset.pdel;
+  if(g!==undefined){if(!S.connected){toast(t('need_conn'));return}S.dest=+g;renderPlaces();toast(t('nav_to',{p:pName(S.places[S.dest])}))}
+  if(d!==undefined){if(S.dest==d)S.dest=null;else if(S.dest>d)S.dest--;S.places.splice(d,1);renderPlaces()}});
+$('#placeForm').onsubmit=e=>{e.preventDefault();const v=$('#pName').value.trim();if(!v)return;S.places.push({name:v});$('#pName').value='';renderPlaces();toast(t('place_added'))};
+$('#endNav').onclick=()=>{S.dest=null;renderPlaces();toast(t('nav_end'))};
 
 /* ---------- nav demo ---------- */
 const arrows={left:'M50 10 L10 45 L50 80 L50 58 L110 58 L110 32 L50 32 Z',right:'M70 10 L110 45 L70 80 L70 58 L10 58 L10 32 L70 32 Z',straight:'M60 4 L100 44 L74 44 L74 86 L46 86 L46 44 L20 44 Z'};
