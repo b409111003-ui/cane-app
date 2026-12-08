@@ -186,6 +186,16 @@ details p{margin-top:8px;color:var(--muted)}
 .langs button[aria-pressed="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
 .sel{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--screen);color:var(--fg);font:inherit;font-weight:700;padding:6px 10px;width:100%}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hgrid div{background:var(--screen);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.hgrid .hv{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.hgrid .hv small{font-size:15px;font-weight:700;color:var(--muted);margin-left:4px}
+.hgrid .hk{font-size:15px;color:var(--muted);font-weight:700}
+.hgrid.bad div{border-color:var(--bad);background:var(--bad-bg)}
+.floor.glow .beam{opacity:1;width:320px;height:240px}
+.ring{font-size:64px;text-align:center;animation:ring .5s ease-in-out infinite alternate}
+@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
 .stats div{background:var(--screen);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
 .stats b{display:block;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .stats span{font-size:14px;color:var(--muted)}
@@ -233,6 +243,7 @@ details p{margin-top:8px;color:var(--muted)}
           </div>
         </div>
         <button class="btn wide" id="pairBtn"></button>
+        <button class="btn ghost wide" id="findBtn">🔊 <span data-t="find"></span></button>
       </div>
 
       <div class="card">
@@ -242,6 +253,17 @@ details p{margin-top:8px;color:var(--muted)}
           <div class="batt-num" id="battNum">--</div>
         </div>
         <p class="muted" id="battHint"></p>
+      </div>
+
+      <div class="card">
+        <div class="row between"><span class="label" data-t="lbl_health"></span><span class="pill" id="hState"></span></div>
+        <div class="hgrid" id="hGrid">
+          <div><span class="hk">❤️ <span data-t="hr"></span></span><span class="hv"><span id="hrV">--</span><small data-t="bpm"></small></span></div>
+          <div><span class="hk">🩸 <span data-t="spo2"></span></span><span class="hv"><span id="spV">--</span><small>%</small></span></div>
+        </div>
+        <p class="muted" id="hSub"></p>
+        <p class="muted" data-t="h_range"></p>
+        <button class="btn ghost wide" id="hDemo" data-t="h_demo"></button>
       </div>
 
       <div class="card">
@@ -257,6 +279,10 @@ details p{margin-top:8px;color:var(--muted)}
         <div class="toggle-row" style="border-top:1px solid var(--line);padding-top:14px">
           <div><b data-t="fall"></b><span class="muted" data-t="fall_sub"></span></div>
           <input type="checkbox" class="sw" id="swFall" checked data-ta="fall">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
+          <div class="toggle-row" style="padding:0"><div><b data-t="light"></b><span class="muted" data-t="light_sub"></span></div><input type="checkbox" class="sw" id="swLight" checked data-ta="light"></div>
+          <span class="muted" id="lightHint"></span>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px">
           <div><b style="font-size:19px" data-t="proj"></b><br><span class="muted" data-t="proj_sub"></span></div>
@@ -366,6 +392,10 @@ details p{margin-top:8px;color:var(--muted)}
           <div><b data-t="share"></b><span class="muted" data-t="share_sub"></span></div>
           <input type="checkbox" class="sw" id="swShare" checked data-ta="share">
         </div>
+        <div class="hgrid" id="famHealth" style="border-top:1px solid var(--line);padding-top:14px">
+          <div><span class="hk">❤️ <span data-t="hr"></span></span><span class="hv"><span id="fhrV">--</span><small data-t="bpm"></small></span></div>
+          <div><span class="hk">🩸 <span data-t="spo2"></span></span><span class="hv"><span id="fspV">--</span><small>%</small></span></div>
+        </div>
         <button class="btn ghost wide" data-goto="map" data-t="see_trail"></button>
       </div>
 
@@ -382,6 +412,7 @@ details p{margin-top:8px;color:var(--muted)}
         <div class="toggle-row"><div><b data-t="n_geo"></b><span class="muted" data-t="n_geo_sub"></span></div><input type="checkbox" class="sw" id="nGeo" checked data-ta="n_geo"></div>
         <div class="toggle-row"><div><b data-t="n_fall"></b><span class="muted" data-t="n_fall_sub"></span></div><input type="checkbox" class="sw" id="nFall" checked data-ta="n_fall"></div>
         <div class="toggle-row"><div><b data-t="n_batt"></b><span class="muted" data-t="n_batt_sub"></span></div><input type="checkbox" class="sw" id="nBatt" checked data-ta="n_batt"></div>
+        <div class="toggle-row"><div><b data-t="n_health"></b><span class="muted" data-t="n_health_sub"></span></div><input type="checkbox" class="sw" id="nHealth" checked data-ta="n_health"></div>
       </div>
 
       <div class="card">
@@ -431,6 +462,8 @@ details p{margin-top:8px;color:var(--muted)}
         <details><summary data-t="q2"></summary><p data-t="a2"></p></details>
         <details><summary data-t="q3"></summary><p data-t="a3"></p></details>
         <details><summary data-t="q4"></summary><p data-t="a4"></p></details>
+        <details><summary data-t="q5"></summary><p data-t="a5"></p></details>
+        <details><summary data-t="q6"></summary><p data-t="a6"></p></details>
       </div>
       <div class="card">
         <span class="label" data-t="display"></span>
@@ -525,6 +558,37 @@ sos_tap:['按一下求救','揤一下討救兵','㧡一下求救','Tap for help'
 fall_demo:['模擬：拐杖偵測到跌倒','模擬：柺仔探著跋倒','模擬：柺棍探著跌倒','Demo: cane detects a fall','Simulasi: tongkat mendeteksi jatuh','Mô phỏng: gậy phát hiện té ngã','จำลอง: ไม้เท้าตรวจพบการล้ม'],
 sim_note:['這是展示用原型，拐杖硬體、定位與通話皆為模擬。','這是展示用的原型，柺仔、定位佮電話攏是模擬的。','這係展示用个原型，柺棍、定位同電話全部係模擬个。','This is a demo prototype. The cane, location and calls are simulated.','Ini prototipe demo. Tongkat, lokasi, dan panggilan adalah simulasi.','Đây là bản mẫu trình diễn. Gậy, vị trí và cuộc gọi đều là mô phỏng.','นี่คือต้นแบบสาธิต ไม้เท้า ตำแหน่ง และการโทรเป็นการจำลอง'],
 now_tab:['現在位置','這馬佇佗','這下在哪','Now','Sekarang','Hiện tại','ตอนนี้'],
+lbl_health:['健康數據（握把量測）','健康數據（握把量）','健康數據（握把量）','Health (from the handle)','Kesehatan (dari pegangan)','Sức khỏe (từ tay cầm)','สุขภาพ (วัดจากด้ามจับ)'],
+hr:['心律','心跳','心跳','Heart rate','Detak jantung','Nhịp tim','หัวใจเต้น'],
+spo2:['血氧','血氧','血氧','Blood oxygen','Oksigen darah','Oxy máu','ออกซิเจนในเลือด'],
+bpm:['次/分','擺/分','擺/分','bpm','bpm','nhịp/phút','ครั้ง/นาที'],
+h_ok:['正常','正常','正常','Normal','Normal','Bình thường','ปกติ'],
+h_bad:['異常','無正常','毋正常','Unusual','Tidak normal','Bất thường','ผิดปกติ'],
+h_wait:['未量測','猶未量','還吂量','Not measured','Belum diukur','Chưa đo','ยังไม่ได้วัด'],
+h_sub:['握住握把就會自動量測・{t} 更新','手共握把握咧就會自動量・{t} 更新','手揢等握把就會自動量・{t} 更新','Measured automatically while holding the handle · updated {t}','Diukur otomatis saat memegang pegangan · diperbarui {t}','Tự đo khi cầm tay cầm · cập nhật {t}','วัดอัตโนมัติขณะจับด้าม · อัปเดต {t}'],
+h_off:['連接拐杖後，握住握把就會量測','連柺仔了後，握咧握把就會量','連柺棍以後，揢等握把就會量','Connect the cane, then hold the handle to measure','Hubungkan tongkat, lalu pegang pegangannya','Kết nối gậy rồi cầm tay cầm để đo','เชื่อมต่อไม้เท้าแล้วจับด้ามเพื่อวัด'],
+h_range:['正常範圍：心律 60–100、血氧 95% 以上','正常：心跳 60–100、血氧 95% 以上','正常：心跳 60–100、血氧 95% 以上','Normal: heart rate 60–100, oxygen 95% or more','Normal: detak 60–100, oksigen 95% ke atas','Bình thường: nhịp tim 60–100, oxy từ 95%','ปกติ: หัวใจ 60–100 ออกซิเจน 95% ขึ้นไป'],
+h_demo:['模擬：數值異常','模擬：數字無正常','模擬：數字毋正常','Demo: unusual reading','Simulasi: angka tidak normal','Mô phỏng: chỉ số bất thường','จำลอง: ค่าผิดปกติ'],
+h_alert:['心律或血氧異常，已通知家人','心跳抑是血氧無正常，通知厝裡的人矣','心跳抑係血氧毋正常，通知屋家人了','Unusual heart rate or oxygen. Family alerted.','Detak jantung atau oksigen tidak normal. Keluarga diberi tahu.','Nhịp tim hoặc oxy bất thường. Đã báo người nhà.','หัวใจหรือออกซิเจนผิดปกติ แจ้งครอบครัวแล้ว'],
+h_alert_off:['心律或血氧異常（家人通知已關閉）','心跳抑是血氧無正常（無通知厝裡）','心跳抑係血氧毋正常（無通知屋家人）','Unusual heart rate or oxygen (family alerts are off)','Detak atau oksigen tidak normal (notifikasi keluarga mati)','Nhịp tim hoặc oxy bất thường (đã tắt báo người nhà)','หัวใจหรือออกซิเจนผิดปกติ (ปิดการแจ้งครอบครัว)'],
+n_health:['健康數值異常','健康數字無正常','健康數字毋正常','Unusual health reading','Angka kesehatan tidak normal','Chỉ số sức khỏe bất thường','ค่าสุขภาพผิดปกติ'],
+n_health_sub:['心律或血氧超出正常範圍','心跳抑是血氧超過正常範圍','心跳抑係血氧超過正常範圍','Heart rate or oxygen out of range','Detak atau oksigen di luar batas normal','Nhịp tim hoặc oxy ngoài ngưỡng','หัวใจหรือออกซิเจนเกินเกณฑ์'],
+light:['環境變暗自動照明','天暗自動點燈','天暗自動點燈','Auto light when dark','Lampu otomatis saat gelap','Tự bật đèn khi trời tối','เปิดไฟเองเมื่อมืด'],
+light_sub:['沒在導航時，也會照亮前方路面','無咧導航嘛會照路','無導航乜會照路','Lights the path even without navigation','Menerangi jalan meski tanpa navigasi','Chiếu sáng đường cả khi không chỉ đường','ส่องทางแม้ไม่ได้นำทาง'],
+light_now_on:['現在：環境變暗，照明已開啟','這馬：天暗矣，燈開矣','這下：天暗了，燈開了','Now: it is dark, the light is on','Sekarang: gelap, lampu menyala','Hiện tại: trời tối, đèn đã bật','ตอนนี้: มืด ไฟเปิดอยู่'],
+light_now_off:['現在：環境明亮，照明關閉','這馬：天光，燈無開','這下：天光，燈無開','Now: it is bright, the light is off','Sekarang: terang, lampu mati','Hiện tại: trời sáng, đèn tắt','ตอนนี้: สว่าง ไฟปิดอยู่'],
+light_disabled:['自動照明已關閉','自動點燈關掉矣','自動點燈關忒了','Auto light is off','Lampu otomatis mati','Đã tắt đèn tự động','ปิดไฟอัตโนมัติแล้ว'],
+light_cap:['照明中：照亮前方路面','燈當咧照路','燈照等路','Light on: lighting the path','Lampu menyala: menerangi jalan','Đèn bật: đang chiếu đường','ไฟเปิด: ส่องทางข้างหน้า'],
+find:['尋找拐杖','揣柺仔','尋柺棍','Find my cane','Cari tongkat','Tìm gậy','ค้นหาไม้เท้า'],
+find_title:['拐杖正在發出聲音','柺仔當咧出聲','柺棍當在出聲','Your cane is beeping','Tongkat sedang berbunyi','Gậy đang phát tiếng','ไม้เท้ากำลังส่งเสียง'],
+find_sub:['跟著「嗶嗶」聲去找，拐杖的燈也會一閃一閃。','綴「嗶嗶」聲去揣，柺仔的燈嘛會一爍一爍。','跈「嗶嗶」聲去尋，柺棍个燈乜會一閃一閃。','Follow the beeping. The cane’s light also flashes.','Ikuti bunyinya. Lampu tongkat juga berkedip.','Đi theo tiếng bíp. Đèn gậy cũng nhấp nháy.','ตามเสียงบี๊บไป ไฟของไม้เท้าจะกะพริบด้วย'],
+find_stop:['找到了，停止聲音','揣著矣，莫閣叫','尋著了，停忒聲','Found it, stop','Ketemu, hentikan','Tìm thấy rồi, dừng','เจอแล้ว หยุดเสียง'],
+find_sim:['模擬：聲音從這支手機播放','模擬：聲對這支手機放出來','模擬：聲對這支手機放出來','Demo: the sound plays on this phone','Simulasi: suara diputar di ponsel ini','Mô phỏng: âm thanh phát trên điện thoại này','จำลอง: เสียงดังจากโทรศัพท์เครื่องนี้'],
+log_find:['用 App 尋找拐杖','用 App 揣柺仔','用 App 尋柺棍','Used the app to find the cane','Mencari tongkat lewat aplikasi','Dùng ứng dụng tìm gậy','ใช้แอปค้นหาไม้เท้า'],
+q5:['找不到拐杖怎麼辦？','揣無柺仔欲按怎？','尋毋著柺棍仰般？','I can’t find my cane','Tongkat saya tidak ketemu','Không tìm thấy gậy thì sao?','หาไม้เท้าไม่เจอทำอย่างไร'],
+a5:['在首頁按「尋找拐杖」，拐杖會嗶嗶叫、燈也會閃，跟著聲音就找得到。','佇首頁揤「揣柺仔」，柺仔會嗶嗶叫、燈嘛會爍，綴聲去就揣會著。','在首頁㧡「尋柺棍」，柺棍會嗶嗶叫、燈乜會閃，跈聲去就尋得著。','On Home, tap “Find my cane”. The cane beeps and its light flashes, so follow the sound.','Di Beranda, tekan “Cari tongkat”. Tongkat berbunyi dan lampunya berkedip.','Ở Trang chủ, bấm “Tìm gậy”. Gậy sẽ kêu bíp và đèn nhấp nháy.','ที่หน้าแรก แตะ “ค้นหาไม้เท้า” ไม้เท้าจะส่งเสียงบี๊บและไฟกะพริบ'],
+q6:['心律和血氧怎麼量？','心跳佮血氧按怎量？','心跳同血氧仰般量？','How are heart rate and oxygen measured?','Bagaimana detak jantung dan oksigen diukur?','Đo nhịp tim và oxy thế nào?','วัดหัวใจและออกซิเจนอย่างไร'],
+a6:['握住拐杖握把幾秒就會自動量測，數據會出現在首頁，家人在「家屬」頁也看得到。數值異常時會通知家人。','手握柺仔握把幾秒就會自動量，數字會出現佇首頁，厝裡的人佇「家屬」頁嘛看會著。數字無正常會通知厝裡的人。','手揢柺棍握把幾秒就會自動量，數字會出現在首頁，屋家人在「家屬」頁乜看得著。數字毋正常會通知屋家人。','Hold the cane handle for a few seconds and it measures automatically. Readings show on Home and on the Family tab. Family is alerted if a reading is unusual.','Pegang pegangan tongkat beberapa detik, pengukuran otomatis. Hasil tampil di Beranda dan tab Keluarga. Keluarga diberi tahu jika tidak normal.','Cầm tay cầm vài giây là tự đo. Kết quả hiện ở Trang chủ và mục Gia đình. Bất thường sẽ báo người nhà.','จับด้ามไม้เท้าสักครู่ก็วัดอัตโนมัติ ผลแสดงที่หน้าแรกและแท็บครอบครัว ถ้าผิดปกติจะแจ้งครอบครัว'],
 trail_tab:['今天足跡','今仔日行過的所在','今晡日行過个地方','Today’s path','Jejak hari ini','Lộ trình hôm nay','เส้นทางวันนี้'],
 lbl_loc:['拐杖現在位置','柺仔這馬佇佗','柺棍這下在哪','Where the cane is now','Lokasi tongkat sekarang','Vị trí gậy hiện tại','ตำแหน่งไม้เท้าตอนนี้'],
 lbl_day:['今天走過的地方','今仔日行過的所在','今晡日行過个地方','Everywhere the cane went today','Tempat yang dikunjungi hari ini','Những nơi đã đi hôm nay','ที่ที่ไปมาวันนี้'],
@@ -719,9 +783,9 @@ function applyLang(){
   $('#caneLang').innerHTML=LANGS.map((l,i)=>`<option value="${i}" ${i==CL?'selected':''}>${l.name}${i!==L?'（'+l.sub+'）':''}</option>`).join('');
   renderAll();renderRec();
 }
-function renderAll(){render();projHint();placeCane();renderLog();renderContacts();renderStops();mapMode(S.mapMode);
+function renderAll(){render();projHint();renderHealth();lightHint();placeCane();renderLog();renderContacts();renderStops();mapMode(S.mapMode);
   $('#speechText').textContent=S.speechKey?'「'+V[S.speechKey][CL]+'」':t('speech_idle');
-  if(!$('#floor').classList.contains('lit'))$('#floorCap').textContent=t('floor_cap');}
+  }
 
 /* ---------- tabs ---------- */
 const tabs=['home','map','family','sos','guide'];
@@ -738,7 +802,7 @@ $$('[data-goto]').forEach(b=>b.onclick=()=>{mapMode('day');go(b.dataset.goto)});
 let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
 let cdT;
 function openSheet(html,cls=''){$('#sheet').className='sheet '+cls;$('#sheet').innerHTML=html;$('#overlay').hidden=false}
-function closeSheet(){$('#overlay').hidden=true;clearInterval(cdT)}
+function closeSheet(){$('#overlay').hidden=true;clearInterval(cdT);if(typeof stopFind==='function')stopFind()}
 $('#overlay').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='overlay')closeSheet()});
 function speak(key){S.speechKey=key;const text=V[key][CL];$('#speechText').textContent='「'+text+'」';
   if(!$('#swVoice').checked)return;
@@ -805,6 +869,7 @@ function render(){
   const f=$('#battFill');f.style.width=(c?b:0)+'%';f.className='batt-fill'+(b<20?' low':b<50?' mid':'');
   $('#battHint').textContent=c?t('batt_on',{h:Math.max(1,Math.round(b*0.7))}):t('batt_off');
   $('#lowBatt').hidden=!(c&&b<20);
+  $('#findBtn').hidden=!c;renderHealth();lightHint();
 }
 $('#pairBtn').onclick=()=>{
   if(S.connected){S.connected=false;render();toast(t('toast_disc'));return}
@@ -812,7 +877,7 @@ $('#pairBtn').onclick=()=>{
   setTimeout(()=>{if($('#overlay').hidden)return;
     openSheet(`<h2>${t('found')}</h2><button class="found" id="pickCane"><div class="avatar">A1</div><div><b style="font-size:20px">${t('app')} A1</b><div class="muted">${t('found_sub')}</div></div></button><button class="btn ghost wide" data-close>${t('cancel')}</button>`);
     $('#pickCane').onclick=()=>{openSheet(`<h2>${t('connecting')}</h2><div class="spinner"></div>`);
-      setTimeout(()=>{S.connected=true;render();closeSheet();toast(t('toast_conn'));speak('connected')},1200)};
+      setTimeout(()=>{S.connected=true;render();measure();closeSheet();toast(t('toast_conn'));speak('connected')},1200)};
   },1800);
 };
 setInterval(()=>{if(S.connected){S.battery=Math.max(5,S.battery-0.4);render()}},6000);
@@ -822,7 +887,43 @@ const isNight=()=>$('#swNight').checked;
 const projActive=()=>S.proj==='on'||(S.proj==='auto'&&isNight());
 function projHint(){$('#projHint').textContent=S.proj==='auto'?t('proj_auto',{x:t(isNight()?'night':'day')}):t(S.proj==='on'?'proj_on_hint':'proj_off_hint')}
 $$('[data-proj]').forEach(b=>b.onclick=()=>{S.proj=b.dataset.proj;$$('[data-proj]').forEach(x=>x.setAttribute('aria-pressed',x===b));projHint()});
-$('#swNight').onchange=projHint;
+$('#swNight').onchange=()=>{projHint();lightHint()};
+
+/* ---------- health (handle sensors, simulated) ---------- */
+const H={hr:null,sp:null,at:null,bad:false,badT:null};
+function hOk(){return H.hr>=60&&H.hr<=100&&H.sp>=95}
+function renderHealth(){const c=S.connected,has=c&&H.hr!=null;
+  [['#hrV','#fhrV',H.hr],['#spV','#fspV',H.sp]].forEach(([a,b,v])=>{$(a).textContent=has?v:'--';$(b).textContent=has?v:'--'});
+  const ok=has&&hOk();
+  $('#hState').textContent=t(has?(ok?'h_ok':'h_bad'):'h_wait');$('#hState').className='pill '+(has?(ok?'ok':'bad'):'warn');
+  $('#hGrid').classList.toggle('bad',has&&!ok);$('#famHealth').classList.toggle('bad',has&&!ok);
+  $('#hSub').textContent=has?t('h_sub',{t:H.at}):t('h_off');}
+function measure(){if(!S.connected)return;
+  if(H.bad){H.hr=118;H.sp=91}else{H.hr=68+Math.round(Math.random()*12);H.sp=96+Math.round(Math.random()*3)}
+  H.at=now();renderHealth();}
+setInterval(measure,5000);
+$('#hDemo').onclick=()=>{if(!S.connected){toast(t('need_conn'));return}
+  H.bad=true;measure();const on=$('#nHealth').checked;toast(t(on?'h_alert':'h_alert_off'));if(on)addLog('h_alert');
+  clearTimeout(H.badT);H.badT=setTimeout(()=>{H.bad=false;measure()},12000);};
+
+/* ---------- auto light when dark ---------- */
+function lightActive(){return S.connected&&$('#swLight').checked&&isNight()}
+function lightHint(){const el=$('#lightHint');if(!el)return;
+  el.textContent=!$('#swLight').checked?t('light_disabled'):!S.connected?t('need_conn'):t(isNight()?'light_now_on':'light_now_off');
+  const fl=$('#floor');const on=lightActive();fl.classList.toggle('glow',on);
+  if(!fl.classList.contains('lit'))$('#floorCap').textContent=t(on?'light_cap':'floor_cap');}
+$('#swLight').onchange=lightHint;
+
+/* ---------- find my cane ---------- */
+let beepT=null,actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  [0,.22].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=1760;
+    g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.16);
+    o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.18)})}catch(e){}}
+function stopFind(){clearInterval(beepT);beepT=null}
+$('#findBtn').onclick=()=>{if(!S.connected){toast(t('need_conn'));return}
+  openSheet(`<h2>${t('find_title')}</h2><div class="ring" aria-hidden="true">🔔</div><p style="font-size:19px">${t('find_sub')}</p><p class="muted">${t('find_sim')}</p><button class="btn wide" data-close id="findStop">${t('find_stop')}</button>`);
+  beep();beepT=setInterval(beep,1000);addLog('log_find');};
 
 /* ---------- nav demo ---------- */
 const arrows={left:'M50 10 L10 45 L50 80 L50 58 L110 58 L110 32 L50 32 Z',right:'M70 10 L110 45 L70 80 L70 58 L10 58 L10 32 L70 32 Z',straight:'M60 4 L100 44 L74 44 L74 86 L46 86 L46 44 L20 44 Z'};
@@ -833,7 +934,7 @@ $$('[data-turn]').forEach(b=>b.onclick=()=>{const d=b.dataset.turn;
   const fl=$('#floor');
   if(projActive()){fl.classList.add('lit');$('#floorCap').textContent=t('floor_dir',{d:t('dir_'+d)})}
   else{fl.classList.remove('lit');$('#floorCap').textContent=t(S.proj==='off'?'proj_closed':'day_no_proj')}
-  clearTimeout(litT);litT=setTimeout(()=>{fl.classList.remove('lit');$('#floorCap').textContent=t('floor_cap')},4000);
+  clearTimeout(litT);litT=setTimeout(()=>{fl.classList.remove('lit');lightHint()},4000);
 });
 
 /* ---------- SOS & fall ---------- */
