@@ -497,16 +497,6 @@ details p{margin-top:8px;color:var(--muted)}
         </div>
         <button class="btn ghost wide" id="langBtn2">🌐 <span data-t="lang_pick"></span></button>
       </div>
-      <div class="card" id="recCard">
-        <h2 data-t="rec_title"></h2>
-        <p class="muted" data-t="rec_sub"></p>
-        <div class="seg two" role="group" data-ta="rec_title">
-          <button data-reclang="tw" aria-pressed="true">台語</button>
-          <button data-reclang="hk" aria-pressed="false">客家話</button>
-        </div>
-        <div id="recList"></div>
-        <p class="muted" id="recNote"></p>
-      </div>
     </section>
   </main>
 
@@ -860,7 +850,7 @@ function speak(key){S.speechKey=key;const text=V[key][CL];$('#speechText').textC
   if(curAudio){curAudio.pause();curAudio=null}
   if(lg.rec){const clip=REC[lg.id+'_'+key];
     if(clip){curAudio=new Audio(clip);curAudio.play().catch(()=>{});return}
-    say=V[key][0];toast(t('no_rec',{l:lg.name}))}
+    say=V[key][0]}
   try{const u=new SpeechSynthesisUtterance(say);u.lang=lg.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 let curAudio=null;
 
