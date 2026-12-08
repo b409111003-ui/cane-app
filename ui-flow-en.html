@@ -111,7 +111,7 @@ a{color:var(--brand)}
 
   <section>
     <h2>Key task flows</h2>
-    <p class="note">The 6 most important tasks, step by step. Brackets show who uses each flow.</p>
+    <p class="note">The 8 most important tasks, step by step. Brackets show who uses each flow.</p>
     <div class="flows" id="flows"></div>
   </section>
 
@@ -124,32 +124,37 @@ a{color:var(--brand)}
     </div>
   </section>
 
-  <p class="note">Interactive prototype: <a href="index.html">SafeCane app prototype</a></p>
+  <p class="note">Interactive prototype: <a href="https://claude.ai/artifact/YAiACh5gKVUKoN6xuh4wyM" target="_blank" rel="noopener">SafeCane app prototype</a></p>
 </div>
 
 <script>
 /* ---------- screen map (SVG) ---------- */
 const TABS=[
   {name:'Home',chains:[
-    [['act','Tap “Connect cane”'],['pop','Searching for cane'],['pop','Found SafeCane A1'],['ok','Connected']],
-    [['act','Tap Left / Right'],['cane','Cane speaks'],['cane','Arrow on floor at night']],
+    [['act','Tap “Connect cane”'],['pop','Searching…'],['pop','Found SafeCane A1'],['ok','Connected']],
+    [['act','Tap “Find my cane”'],['cane','Beeps · light flashes'],['act','Tap “Found it”'],['ok','Sound stops']],
+    [['cane','Hold the handle'],['pop','Heart rate · oxygen'],['act','Tap “History”'],['pop','7-day chart · today']],
+    [['cane','It gets dark'],['cane','Light turns on'],['ok','Path ahead lit']],
+    [['act','Tap Left / Right'],['cane','Cane speaks'],['cane','Floor arrow at night']],
     [['act','Tap SOS'],['pop','5-second countdown'],['bad','Family alerted']],
-    [['cane','Fall detected'],['pop','15-second countdown'],['ok','“I am OK”, cancelled']]]},
+    [['cane','Fall detected'],['pop','15-second countdown'],['ok','I’m OK · cancel']]]},
   {name:'Location',chains:[
-    [['pop','Current location map'],['act','Tap “Update location”'],['ok','Location updated']],
-    [['act','Switch to “Today”'],['pop','Route + stops'],['ok','Steps, distance, time']]]},
+    [['pop','Current location (map)'],['act','Tap “Refresh”'],['ok','Location updated']],
+    [['act','Switch to “Today’s path”'],['pop','Route + stops'],['ok','Steps · distance · time']],
+    [['pop','Favorite places'],['act','Tap “Go here”'],['cane','Turn prompts'],['act','Tap “End”']],
+    [['act','Type a place, “Add”'],['ok','New favorite place']]]},
   {name:'Family',chains:[
-    [['pop','Elder’s status'],['act','Tap “See today’s path”'],['screen','Location · Today']],
-    [['act','Tap “Invite family”'],['pop','Invite code'],['ok','Family member joins']],
-    [['act','Toggle alert settings'],['ok','Family gets alerts']]]},
+    [['pop','Elder’s status'],['act','Tap “See today’s path”'],['screen','Location · today']],
+    [['pop','Heart rate · oxygen'],['act','Tap “History”'],['pop','7-day chart · today']],
+    [['act','Tap “Invite family”'],['pop','Invite code'],['ok','Family joins']],
+    [['act','Turn alerts on/off'],['ok','Family gets alerts']]]},
   {name:'Emergency',chains:[
-    [['act','Tap “Call”'],['pop','Calling screen'],['act','Hang up']],
-    [['act','Fill in and “Add”'],['ok','Contact added']],
+    [['act','Tap “Call”'],['pop','Call screen'],['act','Hang up']],
+    [['act','Fill in, tap “Add”'],['ok','Contact added']],
     [['act','Tap “Delete”'],['pop','Confirm delete'],['ok','Deleted']]]},
   {name:'Help',chains:[
-    [['pop','5 getting-started steps'],['pop','Buttons · FAQ']],
-    [['act','Change text size'],['ok','Larger text']],
-    [['act','Upload dialect clips'],['ok','Cane plays recordings']]]}
+    [['pop','5 getting-started steps'],['pop','Button guide · FAQ']],
+    [['act','Change text size'],['ok','Bigger text']]]}
 ];
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function drawMap(){
@@ -200,19 +205,22 @@ function drawMap(){
 
 /* ---------- task flows ---------- */
 const FLOWS=[
-  {t:'First use: connect the cane',who:'elder, family',steps:[['screen','Open app'],['act','Pick language (top left)'],['screen','Home'],['act','Tap “Connect cane”'],['pop','Searching for cane'],['pop','Found SafeCane A1'],['act','Tap the cane'],['pop','Connecting'],['ok','Connected'],['cane','Cane says “Connected”']],
-   branch:[['Not found','[["pop","Searching for cane"],["act","Tap “Cancel”"],["screen","Back to Home"]]']]},
-  {t:'Walking: turn prompts',who:'elder',steps:[['ok','Cane connected'],['cane','Corner ahead'],['cane','Cane says “Turn left”'],['q','Is it night?']],
-   branch:[['Yes','[["cane","Left arrow projected on floor"],["act","Elder turns"]]'],['No','[["cane","Voice prompt only"],["act","Elder turns"]]']],
-   after:[['screen','Location and path update']]},
-  {t:'Emergency SOS',who:'elder',steps:[['act','Tap SOS (or press cane button 3 times)'],['pop','5-second countdown']],
-   branch:[['Cancel','[["act","Tap “Cancel”"],["screen","Back to previous screen"]]'],['Send','[["act","Tap “Send now” or time runs out"],["bad","Location sent to emergency contacts"],["cane","Cane says “Family alerted”"],["screen","Logged in family timeline"]]']]},
+  {t:'First use: connect the cane',who:'elder, family',steps:[['screen','Open app'],['act','Pick language (top left)'],['screen','Home'],['act','Tap “Connect cane”'],['pop','Searching…'],['pop','Found SafeCane A1'],['act','Tap the cane'],['pop','Connecting'],['ok','Connected'],['cane','Cane says “Connected”']],
+   branch:[['Not found','[["pop","Searching…"],["act","Tap “Cancel”"],["screen","Back to Home"]]']]},
+  {t:'Going out: destination and turn prompts',who:'family, elder',steps:[['screen','Location tab'],['pop','Favorite places'],['act','Tap “Go here”'],['ok','Navigation starts'],['cane','Near a junction'],['cane','Cane says “Turn left”'],['q','Is it night?']],
+   branch:[['Yes','[["cane","Left arrow on the floor"],["act","Elder turns"]]'],['No','[["cane","Voice prompt only"],["act","Elder turns"]]']],
+   after:[['act','Arrived: tap “End”'],['screen','Location and path updated']]},
+  {t:'Auto light at night',who:'elder',steps:[['cane','Cane senses it is getting dark'],['q','Is “Auto light when dark” on?']],
+   branch:[['On','[["cane","Lights the path ahead"],["ok","Can see the path even without navigation"]]'],['Off','[["screen","Light stays off"]]']]},
+  {t:'Emergency SOS',who:'elder',steps:[['act','Tap SOS (or hold the cane button for 3 seconds)'],['pop','5-second countdown']],
+   branch:[['Cancel','[["act","Tap “Cancel”"],["screen","Back to the screen"]]'],['Send','[["act","Tap “Send now” or time runs out"],["bad","Location sent to emergency contacts"],["cane","Cane says “Family notified”"],["screen","Logged in family timeline"]]']]},
   {t:'Fall detection',who:'elder, family',steps:[['cane','Cane detects a fall'],['cane','Cane asks “Are you OK?”'],['pop','15-second countdown']],
-   branch:[['OK','[["act","Tap “I am OK”"],["ok","Cancelled, no alert"],["screen","Logged in timeline"]]'],['Needs help','[["act","Tap “I need help” or time runs out"],["bad","Family and contacts alerted"]]']]},
-  {t:'Family checks on the elder',who:'family, caregiver',steps:[['screen','Family tab'],['pop','Status: inside / outside safe zone'],['act','Tap “See today’s path”'],['screen','Location · Today'],['ok','Route, stops, steps']],
-   branch:[['On an alert','[["bad","Left safe zone / fall / low battery"],["screen","Open Location tab"],["act","Tap “Call”"]]']]},
-  {t:'Taiwanese / Hakka voice setup',who:'team, family',steps:[['screen','Help tab'],['pop','Voice recordings'],['act','Choose Taiwanese or Hakka'],['act','Tap “Upload” for each line'],['ok','Recorded']],
-   branch:[['Later','[["act","Switch screen to Taiwanese / Hakka"],["cane","Cane plays the real recording"]]'],['Not recorded','[["cane","Mandarin used instead"],["pop","Shows which line is missing"]]']]}
+   branch:[['OK','[["act","Tap “I’m OK”"],["ok","Cancelled, no alert"],["screen","Logged in timeline"]]'],['Needs help','[["act","Tap “I need help” or time runs out"],["bad","Family and contacts alerted"]]']]},
+  {t:'Heart rate and oxygen',who:'elder, family',steps:[['cane','Elder holds the handle'],['cane','Measures heart rate · oxygen'],['screen','Numbers on Home / Family'],['q','In the normal range?']],
+   branch:[['Yes','[["ok","Shows “Normal”"],["act","Tap “Heart rate & oxygen history”"],["pop","7-day chart · today’s readings"]]'],['No','[["bad","Numbers turn red"],["bad","Family alerted"],["screen","Logged in timeline"]]']]},
+  {t:'Find my cane',who:'elder, family',steps:[['screen','Home'],['act','Tap “Find my cane”'],['cane','Cane beeps, light flashes'],['act','Follow the sound'],['act','Tap “Found it”'],['ok','Sound stops']]},
+  {t:'Family checks on the elder',who:'family, carer',steps:[['screen','Family tab'],['pop','Status, heart rate · oxygen'],['act','Tap “See today’s path”'],['screen','Location · today'],['ok','Route, stops, steps']],
+   branch:[['When an alert comes','[["bad","Left safe zone / fall / low battery / unusual health reading"],["screen","Open that screen"],["act","Tap “Call”"]]']]}
 ];
 function chip([type,label]){return `<span class="k ${type}">${label.replace(/</g,'&lt;')}</span>`}
 function chain(arr){return arr.map(chip).join('<span class="arr" aria-hidden="true">→</span>')}
